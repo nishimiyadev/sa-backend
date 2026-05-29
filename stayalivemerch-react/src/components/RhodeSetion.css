@@ -1,0 +1,118 @@
+/* Sección de Especificaciones Rhode Skin (Foto 5) */
+
+.rhode-full-width-section {
+  width: 95%; /* 100% del ancho de la ventana */
+  max-width: 1400px; /* Máximo ancho para pantallas grandes */
+
+  margin: 80px auto; /* Centramos y damos margen arriba/abajo */
+  position: relative;
+  border-radius: 20px; /* Bordes redondeados como en la foto 1 */
+  overflow: hidden; /* Para que la imagen no se salga de los bordes redondeados */
+}
+
+.rhode-grid-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Mitad texto, mitad imagen */
+  gap: 30px;
+  align-items: stretch;
+}
+/* En Desktop: Invertimos las columnas del grid */
+.rhode-grid-container.row-reverse {
+  direction: rtl; /* Cambia la dirección del flujo de derecha a izquierda */
+}
+/* Volvemos a poner el texto normal dentro del contenedor invertido */
+.rhode-grid-container.row-reverse .rhode-text-content,
+.rhode-grid-container.row-reverse .rhode-image-content {
+  direction: ltr;
+}
+.rhode-text-content {
+  background-color: #f6f5f0; /* Fondo crema solo para el texto */
+  padding: 60px 8%;
+  border-radius: 24px; /* Bordes redondeados independientes */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.rhode-title-large {
+  font-family: serif;
+  font-size: 48px;
+  font-weight: 400;
+  margin-bottom: 50px;
+  color: #333;
+}
+
+.rhode-specs-list {
+  border-top: 1px solid #e0e0e0;
+}
+
+.rhode-spec-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.spec-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #888;
+}
+
+.spec-value {
+  font-size: 15px;
+  text-align: right;
+  color: #000;
+}
+
+.rhode-image-content img {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px; /* Bordes redondeados independientes */
+  object-fit: cover; /* La imagen llena su mitad por completo */
+  display: block;
+}
+/* --- Contenedor para el movimiento dinámico --- */
+.rhode-image-content {
+  height: 600px; /* Altura fija para que el movimiento se note */
+  overflow: hidden;
+  position: relative;
+}
+
+.rhode-img-wrapper {
+  width: 100%;
+  height: 120%; /* Más alto que el contenedor para permitir el movimiento */
+  position: absolute;
+  top: -10%;
+}
+
+.rhode-image-content img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.1s ease-out; /* Suaviza el movimiento al deslizar */
+}
+/* Títulos y fuentes estilo Rhode */
+.rhode-title-large {
+  font-family: "Helvetica", sans-serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 500;
+  margin-bottom: 40px;
+  color: #333;
+}
+.rhode-spec-row {
+  padding: 24px 0; /* Un poco más de aire */
+}
+/* Ajuste para móviles */
+@media (max-width: 850px) {
+  .rhode-grid-container.row-reverse {
+    display: flex;
+    flex-direction: column;
+    direction: ltr;
+  }
+  .rhode-grid-container.row-reverse .rhode-image-content {
+    order: -1; /* Mantiene la imagen arriba en celular aunque esté invertido */
+  }
+}

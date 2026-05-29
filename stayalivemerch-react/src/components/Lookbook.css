@@ -1,0 +1,94 @@
+.lookbook-section {
+  width: 100%;
+  padding: 60px 20px;
+  background-color: #fff;
+}
+
+.lookbook-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr); /* 12 columnas para control total */
+  grid-auto-rows: 250px; /* Altura de cada fila */
+  gap: 15px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Estilo general para cada cuadro */
+.item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px; /* Bordes suaves tipo iPhone */
+}
+
+.item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Evita que la imagen se estire */
+  transition: transform 0.5s ease;
+}
+
+.item:hover img {
+  transform: scale(1.05); /* Efecto zoom suave */
+}
+
+/* DISEÑO DE GRILLA ASIMÉTRICA */
+
+.item-1 {
+  grid-column: span 7;
+  grid-row: span 2;
+} /* Grande principal */
+.item-2 {
+  grid-column: span 5;
+  grid-row: span 1;
+}
+.item-3 {
+  grid-column: span 5;
+  grid-row: span 1;
+}
+
+.item-4 {
+  grid-column: span 4;
+  grid-row: span 2;
+} /* Alargada vertical */
+
+/* El cuadro rosa con la frase */
+.item-text {
+  grid-column: span 8;
+  grid-row: span 1;
+  background-color: #ff5e99;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  text-transform: uppercase;
+}
+
+.item-text h2 {
+  font-size: clamp(1.2rem, 4vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -2px;
+  margin: 0;
+}
+
+.item-5 {
+  grid-column: span 4;
+  grid-row: span 1;
+}
+.item-6 {
+  grid-column: span 4;
+  grid-row: span 1;
+}
+
+/* Responsive para Móvil */
+@media (max-width: 768px) {
+  .lookbook-grid {
+    grid-template-columns: repeat(1, 1fr); /* Una sola columna en celular */
+    grid-auto-rows: 350px;
+  }
+  .item {
+    grid-column: span 1 !important;
+    grid-row: span 1 !important;
+  }
+}

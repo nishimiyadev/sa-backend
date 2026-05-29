@@ -1,48 +1,33 @@
 import { useEffect, useState } from "react";
 import { db } from "../firebaseConfig";
-import { collection, getDocs, query, orderBy, where } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  query,
+  orderBy,
+  where,
+  doc,
+  getDoc,
+} from "firebase/firestore";
 
 import Carousel from "../components/Carousel";
 import ProductCard from "../components/ProductCard";
 import "./Home.css";
 import CollectionList from "../components/CollectionList";
-
+import BundleSets from "../components/BundleSets";
+import Footer from "../components/Footer";
+import FAQ from "../components/FAQ";
+import Lookbook from "../components/Lookbook";
 export default function Home({ addToCart }) {
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
-  const collections = [
-    {
-      slug: "nuevos-lanzamientos",
-      titulo: "Nuevos lanzamientos",
-      imagen:
-        "https://i.pinimg.com/736x/6f/3f/0f/6f3f0f4067719ed573fd38b257f27f0d.jpg",
-    },
-    {
-      slug: "ediciones-limitadas",
-      titulo: "Ediciones limitadas",
-      imagen:
-        "https://i.pinimg.com/736x/8c/0f/2c/8c0f2c0b4e1e5f8a7b2e1c3d4e5f6a7b.jpg",
-    },
-    {
-      slug: "lo-mas-vendido",
-      titulo: "Lo más vendido",
-      imagen:
-        "https://i.pinimg.com/736x/6f/3f/0f/6f3f0f4067719ed573fd38b257f27f0d.jpg",
-    },
-    {
-      slug: "ofertas",
-      titulo: "Ofertas",
-      imagen:
-        "https://i.pinimg.com/736x/6f/3f/0f/6f3f0f4067719ed573fd38b257f27f0d.jpg",
-    },
-    {
-      slug: "populares",
-      titulo: "Más vendidos",
-      imagen:
-        "https://i.pinimg.com/736x/6f/3f/0f/6f3f0f4067719ed573fd38b257f27f0d.jpg",
-    },
-  ];
+  const [categorias, setCategorias] = useState([]);
 
+  // 1. NUEVOS ESTADOS PARA EL LOOKBOOK
+  const [datosLookbook, setDatosLookbook] = useState({
+    imagenes: [],
+    frase: "",
+  });
   useEffect(() => {
     const obtenerProductos = async () => {
       try {
@@ -52,21 +37,48 @@ export default function Home({ addToCart }) {
           orderBy("createdAt", "desc"),
         );
 
-        const querySnapshot = await getDocs(q);
-
-        const lista = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
-
-        setProductos(lista);
+        const snapshot = await getDocs(q);
+        setProductos(
+          snapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          })),
+        );
       } catch (error) {
-        console.error("Error al obtener productos:", error);
+        console.error(error);
       } finally {
         setLoading(false);
       }
     };
 
+    const obtenerCategorias = async () => {
+      try {
+        const snapshot = await getDocs(collection(db, "categorias"));
+        const data = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+
+        setCategorias(data);
+      } catch (error) {
+        console.error("Error cargando categorías:", error);
+      }
+    };
+    // 2. NUEVA FUNCIÓN PARA TRAER EL LOOKBOOK
+    const obtenerLookbook = async () => {
+      try {
+        const docRef = doc(db, "configuracion", "lookbook");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setDatosLookbook(docSnap.data());
+        }
+      } catch (error) {
+        console.error("Error cargando lookbook:", error);
+      }
+    };
+
+    obtenerCategorias();
+    obtenerLookbook();
     obtenerProductos();
   }, []);
 
@@ -84,6 +96,12 @@ export default function Home({ addToCart }) {
     <div className="home">
       {/* HERO */}
       <section className="hero">
+        <video className="hero-video" autoPlay loop muted playsInline>
+          <source src="/lockscreen.mp4" type="video/mp4" />
+        </video>
+
+        <div className="hero-overlay"></div>
+
         <div className="hero-content">
           <h1>STAYALIVE</h1>
           <p>Streetwear minimalista para quienes viven intenso.</p>
@@ -96,29 +114,15 @@ export default function Home({ addToCart }) {
         <h2>Destacados</h2>
         <Carousel products={destacados} addToCart={addToCart} />
       </section>
-
+      {/* BUNDLE CASE SETS */}
+      <BundleSets />
       {/* 👉 COLLECTION LIST */}
-      <CollectionList collections={collections} />
+      <CollectionList collections={categorias} />
 
-      {/* TODOS LOS PRODUCTOS */}
-      <section className="section">
-        <h2>Todos los productos</h2>
-
-        <div className="products-grid">
-          {productos.map((producto) => (
-            <ProductCard
-              key={producto.id}
-              product={producto}
-              addToCart={addToCart}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* BANNER FINAL */}
-      <section className="promo-banner">
-        <h3>Envío gratis en compras mayores a S/150</h3>
-      </section>
+      <FAQ />
+      <Lookbook imagenes={datosLookbook.imagenes} frase={datosLookbook.frase} />
+      {/* footer */}
+      <Footer />
     </div>
   );
 }

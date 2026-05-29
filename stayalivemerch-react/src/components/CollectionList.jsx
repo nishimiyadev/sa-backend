@@ -22,9 +22,9 @@ export default function CollectionList({ collections }) {
             to={`/categoria/${col.slug}`}
             className={`collection-card ${gridPositions[index]}`}
           >
-            <img src={col.imagen} alt={col.titulo} />
+            <img src={col.imagen} alt={col.nombre} />
             <div className="overlay-content">
-              <span>{col.titulo}</span>
+              <span>{col.nombre}</span>
             </div>
           </Link>
         ))}

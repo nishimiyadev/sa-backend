@@ -4,181 +4,962 @@ import { db, auth } from "../firebaseConfig";
 import {
   collection,
   addDoc,
-  getDocs,
+  getDoc,
+  setDoc,
   deleteDoc,
   doc,
   serverTimestamp,
+  onSnapshot,
 } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
-
+import "./Dashboard.css";
+import Swal from "sweetalert2";
 //permite usar este componente en otros archivos
 export default function Dashboard() {
+  // 1. PRIMERO LOS HOOKS DE NAVEGACIÓN
+  const navigate = useNavigate(); // función para cambiar de página , es un hook de react-router-dom porque permite navegar entre rutas
+
   //creando un estado para almacenar los productos, empieza en un array vacío y setProductos es la función para actualizar ese estado
   const [productos, setProductos] = useState([]);
-  const [nuevo, setNuevo] = useState({
+  const [categorias, setCategorias] = useState([]); // Nuevo estado
+  const [modelosDisponibles, setModelosDisponibles] = useState([]); // La lista que traemos de Firebase
+
+  const [tabActiva, setTabActiva] = useState("dashboard"); // "dashboard" o "home-custom"
+  // Estados para FAQ
+  const [nuevaPregunta, setNuevaPregunta] = useState("");
+  const [nuevaRespuesta, setNuevaRespuesta] = useState("");
+  //const [faqs, setFaqs] = useState([]);
+
+  // Estados para Lookbook (6 fotos + frase)
+  const [fotosLookbook, setFotosLookbook] = useState(["", "", "", "", "", ""]);
+  const [fraseLookbook, setFraseLookbook] = useState("");
+
+  // Estados para Inputs de Modales
+  const [nuevaCat, setNuevaCat] = useState("");
+  const [nuevoModelo, setNuevoModelo] = useState(""); // El texto del nuevo celular
+  const [loading, setLoading] = useState(false);
+  const [imagenCat, setImagenCat] = useState("");
+  const [slugCat, setSlugCat] = useState("");
+const [modelosSeleccionados, setModelosSeleccionados] = useState([]);
+  const [nuevaMarca, setNuevaMarca] = useState("iPhone"); // Marca por defecto
+  const MARCAS_DISPONIBLES = ["iPhone", "Samsung", "Xiaomi", "Motorola"];
+
+  const TALLAS = ["S", "M", "L", "XL"];
+  const COLORES = ["Negro", "Blanco", "Rojo", "Azul"];
+  const TIPOS = ["Oversize", "Unisex", "Baby Tee"];
+
+  const rhodePlaceholders = {
+    Case: {
+      title: "Diseño del case",
+      material: "Silicona / TPU",
+      perks: "Protección + estilo",
+      fyi: "Compatible con MagSafe",
+    },
+    Polo: {
+      title: "Nombre del polo",
+      material: "Algodón premium",
+      perks: "Cómodo y urbano",
+      fyi: "No encoge",
+    },
+    Hoodie: {
+      title: "Nombre hoodie",
+      material: "Algodón grueso",
+      perks: "Abrigo + estilo",
+      fyi: "Oversize fit",
+    },
+    Taza: {
+      title: "Nombre diseño",
+      material: "Cerámica",
+      perks: "Resistente al calor",
+      fyi: "Apta microondas",
+    },
+  };
+  //const [msg, setMsg] = useState("");
+  //  const [msgType, setMsgType] = useState(""); // success | error
+  // Estado inicial del producto con los campos dinámicos para Rhode
+  const initialState = {
     nombre: "",
     precio: "",
-    imagen: "",
-    descripcion: "",
-    categoria: "",
     stock: "",
+    categoria: "", // puffy, clear, mirror, etc.
+    descripcion: "",
+    imagen: "", // Imagen principal
+    imagenPromo: "", // Imagen para secciones destacadas
+    videoUrl: "", // Link de video (mp4 o Cloudinary)
+
+    modelos: "", // Los ingresaremos separados por coma: "iPhone 13, iPhone 14"
+    // Los 5 campos de la sección Rhode
+    rhodeTitle: "",
+    rhodeMaterial: "",
+    rhodePerks: "",
+    rhodeFYI: "",
+    rhodeImage: "",
+    // Campos Ropa
+    tallas: [],
+    colores: [],
+    tipoPrenda: "",
     activo: true,
-  });
-  const navigate = useNavigate(); // función para cambiar de página , es un hook de react-router-dom porque permite navegar entre rutas
-  // Función para cargar productos desde Firestore
-  const cargarProductos = async () => {
-    const querySnapshot = await getDocs(collection(db, "productos")); //obtiene los documentos de la colección "productos"
-    setProductos(querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }))); //mapear los documentos a un array de productos con id y datos
-    //querySnapshot.docs → lista de documentos
-    //d.id → id del documento
-    //d.data() → datos del documento
-    //setProductos → actualiza el estado de productos
-    //({ id: d.id, ...d.data() }) → crea un objeto con id y datos del documento, Los junta en un solo objeto usando el operador spread (...)
-    // los ... se usan para copiar las propiedades de un objeto a otro, en este caso se copia el id del documento y todos los campos del documento (nombre, precio, imagen) en un nuevo objeto que representa un producto.
-    //...d.data() es una forma de decir mete acá todo lo que venga de d.data(), que es un objeto con las propiedades del producto (nombre, precio, imagen). Entonces el resultado final es un nuevo objeto que tiene la forma { id: "123", nombre: "Camiseta", precio: 50, imagen: "url" } por ejemplo.
   };
+  const [nuevo, setNuevo] = useState(initialState);
 
   useEffect(() => {
-    //cargar productos al montar el componente
-    cargarProductos();
-  }, []); //el array vacío [] indica que se ejecuta solo una vez al montar solo al iniciar
+    const unsubscribeAuth = auth.onAuthStateChanged((user) => {
+      if (!user) navigate("/login");
+    });
 
-  const agregarProducto = async (e) => {
-    //agregar nuevo producto a Firestore
-    e.preventDefault(); //evita que el formulario recargue la página
-    if (!nuevo.nombre || !nuevo.precio || !nuevo.imagen || !nuevo.stock) return; //valida que los campos no estén vacíos
+    const unsubCategorias = onSnapshot(
+      collection(db, "categorias"),
+      (snapshot) => {
+        const data = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }));
+        setCategorias(data);
+      },
+    );
+
+    const unsubModelos = onSnapshot(
+      collection(db, "modelphone"),
+      (snapshot) => {
+        const data = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }));
+        setModelosDisponibles(data);
+      },
+    );
+
+    const unsubProductos = onSnapshot(
+      collection(db, "productos"),
+      (snapshot) => {
+        const data = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }));
+        setProductos(data);
+      },
+    );
+
+    return () => {
+      unsubscribeAuth();
+      unsubCategorias();
+      unsubModelos();
+      unsubProductos();
+    };
+  }, [navigate]); //el array vacío [] indica que se ejecuta solo una vez al montar solo al iniciar
+
+  // --- 1. EFECTO PARA AUTH Y DATOS EN TIEMPO REAL (Categorías, Productos, etc.) ---
+
+
+  // --- 2. EFECTO PARA CARGAR EL LOOKBOOK (Solo cuando entras a la pestaña) ---
+  useEffect(() => {
+
+    if (tabActiva === "home-custom") {
+    const cargarLookbook = async () => {
+      try {
+        const docRef = doc(db, "configuracion", "lookbook");
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setFotosLookbook(docSnap.data().imagenes || ["", "", "", "", "", ""]);
+          setFraseLookbook(docSnap.data().frase || "");
+        }
+      } catch (error) {
+        console.error("Error al cargar lookbook:", error);
+      }
+    };
+
+      cargarLookbook();
+    }
+  }, [tabActiva]); // Este depende de la pestaña activa
+
+  // --- GESTIÓN DE CATEGORÍAS Y MODELOS ---
+  const guardarItem = async (coleccion, valor, setValor) => {
+    if (!valor.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Campo vacío",
+        text: "Por favor, escribe un nombre antes de añadir.",
+        background: "#1a1a1a",
+        color: "#fff",
+        confirmButtonColor: "#3085d6",
+      });
+      return;
+    }
+
     try {
-      await addDoc(collection(db, "productos"), {
-        nombre: nuevo.nombre,
-        precio: Number(nuevo.precio),
-        imagen: nuevo.imagen,
-        descripcion: nuevo.descripcion || "",
-        categoria: nuevo.categoria || "",
-        stock: Number(nuevo.stock),
-        activo: true,
+      await addDoc(collection(db, coleccion), {
+        nombre: valor.trim(),
         createdAt: serverTimestamp(),
       });
 
-      setNuevo({
-        nombre: "",
-        precio: "",
-        imagen: "",
-        descripcion: "",
-        categoria: "",
-        stock: "",
-        activo: true,
-      });
+      setValor("");
 
-      cargarProductos();
+      // Notificación rápida tipo "Toast"
+      const Toast = Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 2000,
+        background: "#1a1a1a",
+        color: "#fff",
+      });
+      Toast.fire({
+        icon: "success",
+        title: "¡Añadido con éxito!",
+      });
     } catch (error) {
-      console.error("Error al agregar producto:", error);
+      console.error(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error de Firebase",
+        text: "No tienes permisos o la colección no existe.",
+        background: "#1a1a1a",
+        color: "#fff",
+      });
     }
   };
 
-  const eliminarProducto = async (id) => {
-    //eliminar producto de Firestore
-    await deleteDoc(doc(db, "productos", id)); //elimina el documento con el id especificado de la colección "productos"
-    cargarProductos(); //recarga la lista de productos
+  const guardarCategoria = async () => {
+    if (!nuevaCat.trim() || !imagenCat.trim() || !slugCat.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Campos incompletos",
+        text: "Por favor, completa todos los campos de la categoría.",
+        background: "#1a1a1a",
+        color: "#fff",
+        confirmButtonColor: "#3085d6",
+      });
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "categorias"), {
+        nombre: nuevaCat.trim(),
+        imagen: imagenCat.trim(),
+        slug: slugCat.toLowerCase().replace(/\s+/g, "-"),
+        createdAt: serverTimestamp(),
+      });
+
+      // Limpiar campos
+      setNuevaCat("");
+      setImagenCat("");
+      setSlugCat("");
+
+      // Notificación rápida tipo "Toast"
+      const Toast = Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 2000,
+        background: "#1a1a1a",
+        color: "#fff",
+      });
+      Toast.fire({
+        icon: "success",
+        title: "¡Categoría añadida con éxito!",
+      });
+    } catch (error) {
+      console.error(error);
+      Swal.fire({
+        icon: "error",
+        title: "Error de Firebase",
+        text: "No tienes permisos o la colección no existe.",
+        background: "#1a1a1a",
+        color: "#fff",
+      });
+    }
+  };
+  const guardarModeloConMarca = async () => {
+    if (!nuevoModelo.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Campo vacío",
+        text: "Escribe el modelo antes de añadir.",
+        background: "#1a1a1a",
+        color: "#fff",
+      });
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "modelphone"), {
+        nombre: nuevoModelo.trim(),
+        marca: nuevaMarca, // <--- Esto es la clave para filtrar después
+        createdAt: serverTimestamp(),
+      });
+
+      setNuevoModelo("");
+
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: "Modelo añadido",
+        showConfirmButton: false,
+        timer: 2000,
+        background: "#1a1a1a",
+        color: "#fff",
+      });
+    } catch (error) {
+      console.error(error);
+    }
   };
 
+  const eliminarItem = async (coleccion, id) => {
+    const result = await Swal.fire({
+      title: "¿Estás seguro?",
+      text: "Esta acción no se puede deshacer.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+      background: "#1a1a1a",
+      color: "#fff",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await deleteDoc(doc(db, coleccion, id));
+
+        Swal.fire({
+          title: "Eliminado",
+          icon: "success",
+          background: "#1a1a1a",
+          color: "#fff",
+          timer: 1500,
+          showConfirmButton: false,
+        });
+      } catch (error) {
+        console.error("Detalle del error:", error);
+        Swal.fire("Error", "No se pudo eliminar el item", "error");
+      }
+    }
+  };
+  // --- PRODUCTOS ---
+  const agregarProducto = async (e) => {
+    //agregar nuevo producto a Firestore
+    e.preventDefault(); //evita que el formulario recargue la página
+    setLoading(true);
+    if (
+      !nuevo.nombre ||
+      !nuevo.precio ||
+      !nuevo.imagen ||
+      !nuevo.stock ||
+      !nuevo.categoria
+    ) {
+      setLoading(false);
+      return; //valida que los campos no estén vacíos
+    }
+
+    try {
+      // Creamos el objeto limpio para enviar a Firestore
+      let dataFinal = {
+        nombre: nuevo.nombre,
+        precio: Number(nuevo.precio),
+        stock: Number(nuevo.stock),
+        categoria: nuevo.categoria,
+        imagen: nuevo.imagen,
+        descripcion: nuevo.descripcion || "",
+        videoUrl: nuevo.videoUrl || "",
+        activo: true,
+        createdAt: serverTimestamp(),
+      };
+
+      // Lógica según categoría
+      if (nuevo.categoria === "Case") {
+        dataFinal.modelosCompatibles = modelosSeleccionados;
+        dataFinal.rhodeDetails = {
+          titulo: nuevo.rhodeTitle || "",
+          material: nuevo.rhodeMaterial || "",
+          perks: nuevo.rhodePerks || "",
+          fyi: nuevo.rhodeFYI || "",
+          imagenDetalle: nuevo.rhodeImage || "",
+        };
+      } else if (
+        ["Polo", "Polos", "Hoodie", "Baby Tee"].includes(nuevo.categoria)
+      ) {
+        dataFinal.ropaDetails = {
+          tallas: nuevo.tallas || [],
+          tipo: nuevo.tipoPrenda || "",
+          colores: nuevo.colores || [],
+        };
+      } else if (nuevo.categoria === "Taza") {
+        dataFinal.colores = nuevo.colores || [];
+      }
+
+      await addDoc(collection(db, "productos"), dataFinal);
+
+      setNuevo(initialState);
+      setModelosSeleccionados([]);
+
+      //cargarProductos();
+      alert("¡Producto agregado con éxito!");
+    } catch (error) {
+      console.error("Error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  // 1. FUNCIÓN DE CIERRE DE SESIÓN (La que faltaba)
   const handleLogout = async () => {
-    //cerrar sesión
-    await signOut(auth); //cierra la sesión del usuario actual
-    navigate("/login"); //redirecciona a la página de login
+    try {
+      await signOut(auth); // Borra el token de Firebase
+      navigate("/login"); // Redirige al usuario fuera del panel
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
   };
 
+  const categoryConfig = {
+    Case: {
+      fields: ["imagen", "rhode", "modelos"],
+    },
+    Polo: {
+      fields: ["tallas", "colores", "tipo"],
+    },
+    Polos: {
+      fields: ["tallas", "colores", "tipo"],
+    },
+    Hoodie: {
+      fields: ["tallas", "colores", "tipo"],
+    },
+    Taza: {
+      fields: ["colores"],
+    },
+  };
+  const rhode = rhodePlaceholders[nuevo.categoria] || {};
+  const config = categoryConfig[nuevo.categoria];
+
+  // --- FUNCIONES FAQ ---
+  const guardarFAQ = async () => {
+    if (!nuevaPregunta.trim() || !nuevaRespuesta.trim()) {
+      Swal.fire("Error", "Completa pregunta y respuesta", "error");
+      return;
+    }
+    try {
+      await addDoc(collection(db, "faq"), {
+        pregunta: nuevaPregunta,
+        respuesta: nuevaRespuesta,
+        createdAt: serverTimestamp(),
+      });
+      setNuevaPregunta("");
+      setNuevaRespuesta("");
+      Swal.fire({
+        icon: "success",
+        title: "FAQ añadida",
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 2000,
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // --- FUNCIONES LOOKBOOK ---
+  const manejarCambioFoto = (index, url) => {
+    const nuevasFotos = [...fotosLookbook];
+    nuevasFotos[index] = url;
+    setFotosLookbook(nuevasFotos);
+  };
+
+  const guardarLookbook = async () => {
+    try {
+      // Guardamos todo en un solo documento para que el Home lo lea fácil
+      await setDoc(doc(db, "configuracion", "lookbook"), {
+        imagenes: fotosLookbook,
+        frase: fraseLookbook,
+        updatedAt: serverTimestamp(),
+      });
+      Swal.fire({
+        icon: "success",
+        title: "¡Web Actualizada!",
+        text: "El Lookbook se ha guardado correctamente.",
+        background: "#1a1a1a",
+        color: "#fff",
+      });
+    } catch (e) {
+      console.error(e);
+      Swal.fire("Error", "No se pudo guardar en Firebase", "error");
+    }
+  };
   return (
-    <div className="p-6">
-      {" "}
-      // contenedor principal con padding
-      <header className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold">Panel Administrador 🖤</h2>
-        <button // botón de cerrar sesión
-          onClick={handleLogout}
-          className="bg-gray-900 text-white px-3 py-1 rounded hover:bg-gray-700"
-        >
-          Cerrar sesión
+    <div className="dashboard-wrapper">
+      <aside className="sidebar">
+        <div className="brand-logo">STAYALIVE 🖤</div>
+        <nav className="menu-section">
+          <p className="menu-title">Main</p>
+          <button
+            className={`menu-btn ${tabActiva === "dashboard" ? "active" : ""}`}
+            onClick={() => setTabActiva("dashboard")}
+          >
+            Dashboard
+          </button>
+          <button className="menu-btn">Ordenes</button>
+          <button
+            className={`menu-btn ${tabActiva === "home-custom" ? "active" : ""}`}
+            onClick={() => setTabActiva("home-custom")}
+          >
+            Home Custom
+          </button>
+        </nav>
+        <button onClick={handleLogout} className="logout-aside">
+          Log Out
         </button>
-      </header>
-      <form onSubmit={agregarProducto} className="flex gap-2 mb-6">
-        {" "}
-        // formulario para agregar nuevo producto
-        <input
-          // input para el nombre del producto
-          type="text"
-          placeholder="Nombre"
-          value={nuevo.nombre} // valor del input vinculado al estado, osea muestra el valor actual
-          onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} // actualiza el estado al cambiar el input,
-          className="border p-2 rounded w-40" // estilos del input
-        />
-        <input
-          type="number"
-          placeholder="Precio"
-          value={nuevo.precio}
-          onChange={(e) => setNuevo({ ...nuevo, precio: e.target.value })}
-          className="border p-2 rounded w-28"
-        />
-        <input
-          type="text"
-          placeholder="URL Imagen"
-          value={nuevo.imagen}
-          onChange={(e) => setNuevo({ ...nuevo, imagen: e.target.value })}
-          className="border p-2 rounded w-60"
-        />
-        <input
-          type="text"
-          placeholder="Descripción"
-          value={nuevo.descripcion}
-          onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })}
-          className="border p-2 rounded w-60"
-        />
-        <input
-          type="text"
-          placeholder="Categoría"
-          value={nuevo.categoria}
-          onChange={(e) => setNuevo({ ...nuevo, categoria: e.target.value })}
-          className="border p-2 rounded w-40"
-        />
-        <input
-          type="number"
-          placeholder="Stock"
-          value={nuevo.stock}
-          onChange={(e) =>
-            setNuevo({ ...nuevo, stock: Number(e.target.value) })
-          }
-          className="border p-2 rounded w-24"
-        />
-        <button
-          type="submit"
-          className="bg-black text-white px-4 rounded hover:bg-gray-800"
-        >
-          Agregar
-        </button>
-      </form>
-      <ul>
-        {productos.map(
-          (
-            p, // lista de productos
-          ) => (
-            <li
-              key={p.id} // clave única para cada producto
-              className="flex justify-between items-center border-b py-2"
-            >
-              <span>
-                {p.nombre} - S/ {p.precio} | Stock: {p.stock} |
-                {p.activo ? "Activo" : "Inactivo"}
-              </span>
-              <button
-                onClick={() => eliminarProducto(p.id)} // botón para eliminar producto
-                className="text-red-600 hover:underline"
-              >
-                Eliminar
-              </button>
-            </li>
-          ),
+      </aside>
+
+      <main className="main-content">
+        <header className="main-header">
+          <h2>
+            {tabActiva === "dashboard"
+              ? "Panel de Control"
+              : "Personalizar Home"}
+          </h2>
+          <div className="user-profile">
+            <span>Admin</span>
+            <div className="avatar">SA</div>
+          </div>
+        </header>
+        {/*msg && <span className={`dash-msg ${msgType}`}>{msg}</span>*/}
+        {/* --- NUEVA SECCIÓN: GESTIÓN RÁPIDA (ARRIBA) --- */}
+        {tabActiva === "dashboard" && (
+          <>
+            <div className="quick-management-grid">
+              <section className="card management-card">
+                <h3>📂 Categorías</h3>
+                <div className="mini-form">
+                  <input
+                    type="text"
+                    placeholder="Nombre categoría"
+                    value={nuevaCat}
+                    onChange={(e) => setNuevaCat(e.target.value)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="URL imagen categoría..."
+                    value={imagenCat}
+                    onChange={(e) => setImagenCat(e.target.value)}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Slug (ej: camisetas)"
+                    value={slugCat}
+                    onChange={(e) => setSlugCat(e.target.value)}
+                  />
+                  <button onClick={guardarCategoria}>Añadir</button>
+                </div>
+                <div className="item-tags">
+                  {categorias.map((c) => (
+                    <span key={c.id} className="tag">
+                      {c.nombre}{" "}
+                      <i onClick={() => eliminarItem("categorias", c.id)}>×</i>
+                    </span>
+                  ))}
+                </div>
+              </section>
+
+              <section className="card management-card">
+                <h3>📱 Modelos de Case</h3>
+                <div className="mini-form">
+                  {/* Selector de Marca */}
+                  <select
+                    value={nuevaMarca}
+                    onChange={(e) => setNuevaMarca(e.target.value)}
+                    className="dash-select"
+                  >
+                    {MARCAS_DISPONIBLES.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Ej: iPhone 15..."
+                    value={nuevoModelo}
+                    onChange={(e) => setNuevoModelo(e.target.value)}
+                  />
+                  <button onClick={guardarModeloConMarca}>Añadir</button>
+                </div>
+                <div className="item-tags">
+                  {modelosDisponibles.map((m) => (
+                    <span key={m.id} className="tag blue">
+                      {m.nombre}{" "}
+                      <i onClick={() => eliminarItem("modelphone", m.id)}>×</i>
+                    </span>
+                  ))}
+                </div>
+              </section>
+            </div>
+
+            {/* --- FORMULARIO DINÁMICO --- */}
+            <section className="card horizontal-form-card">
+              <div className="card-header">
+                <h3>+ Configurar Nuevo Producto</h3>
+              </div>
+              <form onSubmit={agregarProducto} className="form-grid">
+                {/* COL 1: INFO BASE */}
+                <div className="form-col">
+                  <label>General</label>
+                  <select
+                    value={nuevo.categoria}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, categoria: e.target.value })
+                    }
+                    required
+                    className="dash-select"
+                  >
+                    <option value="">Seleccionar Categoría...</option>
+                    {/* AQUÍ ES DONDE SE MAPEAN LAS CATEGORÍAS GUARDADAS EN FIREBASE */}
+                    {categorias.map((c) => (
+                      <option key={c.id} value={c.nombre}>
+                        {c.nombre}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="Nombre"
+                    value={nuevo.nombre}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, nombre: e.target.value })
+                    }
+                    required
+                  />
+                  <textarea
+                    type="text"
+                    placeholder="Descripción del producto..."
+                    value={nuevo.descripcion}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, descripcion: e.target.value })
+                    }
+                    required
+                  />
+                  <input
+                    type="text"
+                    placeholder="URL Imagen"
+                    value={nuevo.imagen}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, imagen: e.target.value })
+                    }
+                    required
+                  />
+                  <div className="form-row">
+                    <input
+                      type="number"
+                      placeholder="S/ Precio"
+                      value={nuevo.precio}
+                      onChange={(e) =>
+                        setNuevo({ ...nuevo, precio: e.target.value })
+                      }
+                      required
+                    />
+                    <input
+                      type="number"
+                      placeholder="Stock"
+                      value={nuevo.stock}
+                      onChange={(e) =>
+                        setNuevo({ ...nuevo, stock: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* COL 2: CAMPOS DINÁMICOS SEGÚN CATEGORÍA */}
+                <div className="form-col middle-col">
+                  <label>Especificaciones de {nuevo.categoria || "..."}</label>
+
+                  {/* SI ES CASE - MODELOS COMPATIBLES */}
+                  {config?.fields.includes("modelos") && (
+                    <div className="check-group">
+                      <p>Modelos compatibles:</p>
+
+                      {modelosDisponibles.map((m) => (
+                        <label key={m.id}>
+                          <input
+                            type="checkbox"
+                            onChange={(e) => {
+                              const lista = e.target.checked
+                                ? [
+                                    ...new Set([
+                                      ...modelosSeleccionados,
+                                      m.nombre,
+                                    ]),
+                                  ]
+                                : modelosSeleccionados.filter(
+                                    (item) => item !== m.nombre,
+                                  );
+
+                              setModelosSeleccionados(lista);
+                            }}
+                          />
+                          {m.nombre}
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                  {config?.fields.includes("tipo") && (
+                    <select
+                      value={nuevo.tipoPrenda}
+                      onChange={(e) =>
+                        setNuevo({ ...nuevo, tipoPrenda: e.target.value })
+                      }
+                      className="dash-select"
+                    >
+                      <option value="">Tipo de prenda...</option>
+                      {TIPOS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  {config?.fields.includes("tallas") && (
+                    <div className="check-group">
+                      <p>Tallas:</p>
+                      {TALLAS.map((t) => (
+                        <label key={t}>
+                          <input
+                            type="checkbox"
+                            onChange={(e) => {
+                              const lista = e.target.checked
+                                ? [...new Set([...nuevo.tallas, t])]
+                                : nuevo.tallas.filter((item) => item !== t);
+                              setNuevo({ ...nuevo, tallas: lista });
+                            }}
+                          />{" "}
+                          {t}
+                        </label>
+                      ))}
+                    </div>
+                  )}
+
+                  {config?.fields.includes("colores") && (
+                    <div className="check-group">
+                      <p>Colores:</p>
+                      {COLORES.map((c) => (
+                        <label key={c}>
+                          <input
+                            type="checkbox"
+                            onChange={(e) => {
+                              const lista = e.target.checked
+                                ? [...new Set([...nuevo.colores, c])]
+                                : nuevo.colores.filter((item) => item !== c);
+                              setNuevo({ ...nuevo, colores: lista });
+                            }}
+                          />{" "}
+                          {c}
+                        </label>
+                      ))}
+                    </div>
+                  )}
+
+                  <input
+                    type="text"
+                    placeholder="URL Imagen"
+                    value={nuevo.imagen}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, imagen: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+
+                {/* COL 3: SECCIÓN RHODE (SOLO CASES) */}
+                <div
+                  className="form-col rhode-col"
+                  /*className={`form-col rhode-col ${nuevo.categoria !== "Case" ? "locked" : ""}`} */
+                >
+                  <label>Sección Rhode ✨</label>
+                  <input
+                    type="text"
+                    placeholder={rhode.title || "Título"}
+                    value={nuevo.rhodeTitle}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, rhodeTitle: e.target.value })
+                    }
+                  />
+                  <input
+                    type="text"
+                    placeholder={rhode.material || "Material"}
+                    value={nuevo.rhodeMaterial}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, rhodeMaterial: e.target.value })
+                    }
+                    /* disabled={nuevo.categoria !== "Case"} */
+                  />
+                  <input
+                    type="text"
+                    placeholder={rhode.perks || "Perfect for..."}
+                    value={nuevo.rhodePerks}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, rhodePerks: e.target.value })
+                    }
+                    /*  disabled={nuevo.categoria !== "Case"} */
+                  />
+                  <input
+                    type="text"
+                    placeholder={rhode.fyi || "FYI"}
+                    value={nuevo.rhodeFYI}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, rhodeFYI: e.target.value })
+                    }
+                    /*  disabled={nuevo.categoria !== "Case"} */
+                  />
+                  <input
+                    type="text"
+                    placeholder="URL Imagen Rhode"
+                    value={nuevo.rhodeImage}
+                    onChange={(e) =>
+                      setNuevo({ ...nuevo, rhodeImage: e.target.value })
+                    }
+                    /*  disabled={nuevo.categoria !== "Case"} */
+                  />
+                </div>
+
+                <div className="form-actions">
+                  <button type="submit" className="btn-save" disabled={loading}>
+                    {loading ? "Subiendo..." : "Publicar Producto"}
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            {/* TABLA DE PRODUCTOS */}
+            <section className="card table-card">
+              <table className="custom-table">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {productos.map((p) => (
+                    <tr key={p.id}>
+                      <td className="product-info">
+                        <img src={p.imagen} alt="" /> {p.nombre}
+                      </td>
+                      <td>
+                        <span className="badge">{p.categoria}</span>
+                      </td>
+                      <td>S/ {Number(p.precio).toFixed(2)}</td>
+                      <td>{p.stock}</td>
+                      <td>
+                        <button
+                          onClick={() => eliminarItem("productos", p.id)}
+                          className="btn-delete-row"
+                        >
+                          🗑️
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          </>
         )}
-      </ul>
+        {/* SI LA TAB ES DASHBOARD, MUESTRA LO QUE YA TENÍAS */}
+        {tabActiva === "dashboard" && (
+          <>
+            <div className="quick-management-grid">
+              {/* Aquí va tu código de Categorías y Modelos que ya tienes */}
+            </div>
+            <section className="card horizontal-form-card">
+              {/* Aquí va tu formulario de Nuevo Producto */}
+            </section>
+            {/* ... tu tabla de productos ... */}
+          </>
+        )}
+
+        {/* SI LA TAB ES HOME-CUSTOM, MUESTRA EL NUEVO CÓDIGO */}
+        {tabActiva === "home-custom" && (
+          <div className="home-custom-container">
+            {/* BLOQUE DE FAQ */}
+            <section className="card management-card">
+              <h3>📁 Gestionar FAQ</h3>
+              <div className="mini-form">
+                <input
+                  type="text"
+                  placeholder="Pregunta..."
+                  id="faq-q"
+                  value={nuevaPregunta}
+                  onChange={(e) => setNuevaPregunta(e.target.value)}
+                />
+                <input
+                  type="text"
+                  placeholder="Respuesta..."
+                  id="faq-a"
+                  value={nuevaRespuesta}
+                  onChange={(e) => setNuevaRespuesta(e.target.value)}
+                />
+                <button onClick={guardarFAQ}>Añadir</button>
+              </div>
+            </section>
+
+            {/* BLOQUE DE LOOKBOOK */}
+            <section
+              className="card management-card"
+              style={{ marginTop: "20px" }}
+            >
+              <h3>🖼️ Lookbook Pinterest (6 fotos + frase)</h3>
+              <div className="lookbook-admin-grid">
+                {/* Usamos el estado fotosLookbook que ya definiste arriba */}
+                {fotosLookbook.map((url, index) => (
+                  <div key={index} className="upload-box">
+                    <span>Foto {index + 1}</span>
+                    <input
+                      type="text"
+                      placeholder="URL Imagen..."
+                      value={url}
+                      onChange={(e) => manejarCambioFoto(index, e.target.value)}
+                    />
+                  </div>
+                ))}
+                <div
+                  className="upload-box wide"
+                  style={{ gridColumn: "span 3", marginTop: "10px" }}
+                >
+                  <span>Frase Rosa Principal</span>
+                  <input
+                    type="text"
+                    placeholder="Feeling good is always a good look"
+                    value={fraseLookbook}
+                    onChange={(e) => setFraseLookbook(e.target.value)}
+                  />
+                </div>
+                <button
+                  className="btn-save-all"
+                  onClick={guardarLookbook}
+                  style={{
+                    marginTop: "20px",
+                    width: "100%",
+                    background: "#ff5e99",
+                    color: "white",
+                    border: "none",
+                    padding: "10px",
+                    borderRadius: "8px",
+                    cursor: "pointer",
+                    fontWeight: "bold",
+                  }}
+                >
+                  Actualizar Lookbook en la Web
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
     </div>
   );
 }

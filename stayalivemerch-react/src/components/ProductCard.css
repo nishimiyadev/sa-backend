@@ -37,7 +37,7 @@
 
 /* Información */
 .product-info {
-  padding: 18px 15px 20px;
+  padding: 10px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -53,7 +53,8 @@
 }
 
 .price {
-  font-weight: 600;
+  font-weight: bold;
+  margin: 6px 0;
   font-size: 0.95rem;
   color: #111;
 }

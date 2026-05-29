@@ -1,0 +1,239 @@
+/* --- Global Clearance Page --- */
+.clearance-sale-page {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color: #1a1a1a;
+  background-color: #fff;
+}
+
+/* SECCIÓN 1: HEADER (Imagen 9) */
+.sale-header {
+  text-align: center;
+  padding: 60px 20px 20px;
+}
+
+.sale-title {
+  font-size: 48px;
+  font-weight: 300; /* Serif / Light font look */
+  letter-spacing: 2px;
+  margin-bottom: 50px;
+  text-transform: uppercase;
+}
+
+.sale-controls-bar {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.filter-btn {
+  background: none;
+  border: 1px solid #1a1a1a;
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid-options {
+  display: flex;
+  gap: 15px;
+  color: #ccc;
+  font-size: 12px;
+}
+
+.grid-icon.active {
+  color: #1a1a1a;
+}
+
+/* SECCIÓN 2: PRODUCT GRID (Imagen 10) */
+.product-grid-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    3,
+    1fr
+  ); /* 3 columns as per grid2 active look */
+  gap: 30px;
+}
+
+.product-sale-card {
+  position: relative;
+  text-align: left;
+}
+
+.sale-card-img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.design-badge {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: none;
+  border: 1px solid #888;
+  color: #888;
+  padding: 4px 10px;
+  font-size: 10px;
+  border-radius: 4px;
+}
+
+.sale-card-info {
+  padding: 0 5px;
+}
+
+.rating-row {
+  font-size: 12px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.sale-product-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 5px;
+}
+
+.sale-product-price {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.bogo-tag {
+  background-color: #cc0000;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* VIEW MORE & SEO TEXT */
+.view-more-wrap {
+  text-align: center;
+  margin: 60px 0;
+}
+
+.view-more-btn {
+  background-color: #1a1a1a;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 16px 50px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.view-more-btn:disabled {
+  opacity: 0.5;
+}
+
+.sale-footer-text {
+  max-width: 800px;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #666;
+  text-align: center;
+}
+
+/* SECCIÓN 3: WHAT MAKES US (Imagen 11) */
+.what-makes-us-section {
+  background-color: #fdfafd; /* Light lavender tint look */
+  padding: 100px 20px;
+}
+
+.makes-us-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.makes-us-title {
+  font-size: 36px;
+  font-weight: 400; /* Serif Look */
+  margin-bottom: 60px;
+}
+
+.makes-us-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.makes-us-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  text-align: left;
+}
+
+.makes-card-img {
+  width: 100%;
+  height: 250px;
+  border-radius: 12px;
+  object-fit: cover;
+  margin-bottom: 30px;
+}
+
+.makes-us-card h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.makes-us-card p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #666;
+  margin-bottom: 30px;
+  height: 100px;
+  overflow: hidden; /* Mantener altura igual */
+}
+
+.case-shown-row {
+  border-top: 1px solid #eee;
+  padding-top: 15px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #666;
+  gap: 10px;
+}
+
+.thumb-case {
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.shop-link {
+  font-weight: bold;
+  color: #1a1a1a;
+  margin-left: auto;
+  text-decoration: underline;
+  text-transform: uppercase;
+}

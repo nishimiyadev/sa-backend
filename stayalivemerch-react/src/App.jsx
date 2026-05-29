@@ -20,9 +20,12 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import ProductDetail from "./pages/ProductDetail";
 import MyOrders from "./pages/MisOrdenes";
-
+import ClearanceSale from "./pages/ClearanceSale"; // El componente que creamos arriba
+import CategoriaPage from "./pages/CategoriaPage";
+import Shopall from "./pages/Shopall";
 // 🧩 Componentes
 import Navbar from "./components/Navbar";
+import Sidebar from "./components/Sidebar";
 import Cart from "./components/Cart";
 
 import "./App.css";
@@ -40,7 +43,7 @@ function App() {
   const [user, setUser] = useState(null); // usuario autenticado
   const [role, setRole] = useState(null); // rol del usuario
   const [loading, setLoading] = useState(true); // estado de carga, evita que la app se rompa mientras carga
-
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Estado para abrir/cerrar sidebar
   // 🛒 Estado del carrito (persistido en localStorage)
   const [cart, setCart] = useState(() => {
     //Busca si existe "cart" en localStorage -Si existe → lo convierte a objeto -Si no → empieza vacío
@@ -141,93 +144,85 @@ function App() {
   const totalItems = cart.reduce((sum, item) => sum + item.cantidad, 0);
   // 🔄 Mientras valida sesión
   if (loading) return <Loading />;
-
   // ==============================
-  // 🏗 LAYOUT PRINCIPAL
+  // 🏗 LAYOUT PRINCIPAL (CORREGIDO)
   // ==============================
 
   return (
-    //activa las rutas
     <Router>
       <div className="app-layout">
-        {/* Navbar visible en toda la app */}
-        <Navbar
-          cartCount={totalItems}
+        {/* 1. SIDEBAR: Se queda fijo a la izquierda */}
+        <Sidebar
           user={user}
           handleLogout={handleLogout}
+          isOpen={isSidebarOpen}
+          setIsOpen={setIsSidebarOpen}
         />
 
-        {/* Contenedor central del contenido */}
-        <main className="main-content">
-          <Routes>
-            {/* Tienda principal localhost:5173/ */}
+        {/* 2. CONTENEDOR DERECHO: Todo lo que no es Sidebar va aquí */}
+        <div className="content-wrapper">
+          {/* El Navbar vive AQUÍ, para que respete el espacio del Sidebar */}
+          <Navbar
+            cartCount={totalItems}
+            user={user}
+            handleLogout={handleLogout}
+            setIsSidebarOpen={setIsSidebarOpen}
+          />
 
-            <Route
-              path="/"
-              element={<Home addToCart={addToCart} />} // pasamos la función para agregar al carrito
-            />
-
-            {/*  Detalle producto */}
-            <Route
-              path="/producto/:id"
-              element={<ProductDetail addToCart={addToCart} />}
-            />
-
-            {/* Carrito */}
-            <Route
-              path="/cart"
-              element={
-                <Cart
-                  cart={cart}
-                  removeFromCart={removeFromCart}
-                  clearCart={clearCart}
-                  increaseQuantity={increaseQuantity}
-                  decreaseQuantity={decreaseQuantity}
-                />
-              }
-            />
-
-            {/* Registro */}
-            <Route
-              path="/register"
-              element={!user ? <Register /> : <Navigate to="/" />}
-            />
-            {/* Login (solo para admin) 
-        Si NO hay usuario → login
-        Si ya está logueado → dashboard */}
-            <Route
-              //
-              path="/login"
-              element={!user ? <Login /> : <Navigate to="/" />}
-            />
-
-            {/* Mis órdenes (solo usuarios logueados) */}
-            <Route
-              path="/mis-ordenes"
-              element={user ? <MyOrders /> : <Navigate to="/login" />}
-            />
-
-            {/* Dashboard (solo admin esto esta protegido no podra entrar un cliente normal) */}
-            <Route
-              //solo entra si esta logueado , es admin
-              path="/dashboard"
-              element={
-                user && role === "admin" ? (
-                  <Dashboard />
-                ) : (
-                  <Navigate to="/login" />
-                )
-              }
-            />
-
-            {/* Ruta por defecto  cuando va un /loquesea */}
-
-            <Route path="*" element={<Navigate to="/" />} />
-          </Routes>
-        </main>
+          <main className="main-content">
+            <Routes>
+              <Route path="/" element={<Home addToCart={addToCart} />} />
+              <Route
+                path="/producto/:id"
+                element={<ProductDetail addToCart={addToCart} />}
+              />
+              {/* El 'path' es lo que el usuario escribe en el navegador (ej: www.tuweb.com/sale) */}
+              <Route path="/sale" element={<ClearanceSale />} />
+              <Route path="/shop-all" element={<Shopall />} />
+              <Route
+                path="/categoria/:slug"
+                element={<CategoriaPage addToCart={addToCart} />}
+              />
+              <Route
+                path="/cart"
+                element={
+                  <Cart
+                    cart={cart}
+                    removeFromCart={removeFromCart}
+                    clearCart={clearCart}
+                    increaseQuantity={increaseQuantity}
+                    decreaseQuantity={decreaseQuantity}
+                  />
+                }
+              />
+              <Route
+                path="/register"
+                element={!user ? <Register /> : <Navigate to="/" />}
+              />
+              <Route
+                path="/login"
+                element={!user ? <Login /> : <Navigate to="/" />}
+              />
+              <Route
+                path="/mis-ordenes"
+                element={user ? <MyOrders /> : <Navigate to="/login" />}
+              />
+              <Route
+                path="/dashboard"
+                element={
+                  user && role === "admin" ? (
+                    <Dashboard />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
+              />
+              <Route path="*" element={<Navigate to="/" />} />
+            </Routes>
+          </main>
+        </div>
       </div>
     </Router>
-    //Si la ruta no existe → vuelve a la tienda
   );
 }
 
