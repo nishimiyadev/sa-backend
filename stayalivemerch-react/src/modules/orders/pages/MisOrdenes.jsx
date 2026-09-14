@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { collection, query, where, getDocs } from "firebase/firestore";
-import { db, auth } from "../firebaseConfig";
+import { db, auth } from "@/firebaseConfig";
 
 export default function MyOrders() {
   const [orders, setOrders] = useState([]);

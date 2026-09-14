@@ -10,14 +10,16 @@ import {
   getDoc,
 } from "firebase/firestore";
 
-import Carousel from "../components/Carousel";
-import ProductCard from "../components/ProductCard";
+import Carousel from "../modules/core/componentes/Carousel";
+import ProductCard from "../modules/products/components/ProductCard";
 import "./Home.css";
-import CollectionList from "../components/CollectionList";
-import BundleSets from "../components/BundleSets";
-import Footer from "../components/Footer";
-import FAQ from "../components/FAQ";
-import Lookbook from "../components/Lookbook";
+import CollectionList from "@/components/CollectionList";
+import BundleSets from "@/modules/core/componentes/BundleSets";
+import Footer from "@/modules/core/componentes/Footer";
+import FAQ from "../modules/core/componentes/FAQ";
+import Lookbook from "../modules/core/componentes/Lookbook";
+import Marquee from "../modules/core/componentes/Marquee";
+
 export default function Home({ addToCart }) {
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -120,6 +122,8 @@ export default function Home({ addToCart }) {
       <CollectionList collections={categorias} />
 
       <FAQ />
+      <Marquee />
+
       <Lookbook imagenes={datosLookbook.imagenes} frase={datosLookbook.frase} />
       {/* footer */}
       <Footer />

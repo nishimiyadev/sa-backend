@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { db } from "../firebaseConfig";
+import { db } from "@/firebaseConfig";
 import { collection, getDocs, query, where, orderBy } from "firebase/firestore";
-import ProductCard from "../components/ProductCard";
+import ProductCard from "@/modules/products/components/ProductCard";
 import "./CategoriaPage.css";
 
 export default function CategoriaPage({ addToCart }) {
@@ -16,9 +16,9 @@ export default function CategoriaPage({ addToCart }) {
       try {
         // Primero obtener la información de la categoría
         const categoriasSnapshot = await getDocs(
-          query(collection(db, "categorias"), where("slug", "==", slug))
+          query(collection(db, "categorias"), where("slug", "==", slug)),
         );
-        
+
         if (categoriasSnapshot.empty) {
           setLoading(false);
           return;
@@ -26,7 +26,7 @@ export default function CategoriaPage({ addToCart }) {
 
         const categoriaData = {
           id: categoriasSnapshot.docs[0].id,
-          ...categoriasSnapshot.docs[0].data()
+          ...categoriasSnapshot.docs[0].data(),
         };
         setCategoria(categoriaData);
 
@@ -35,13 +35,13 @@ export default function CategoriaPage({ addToCart }) {
           collection(db, "productos"),
           where("categoria", "==", categoriaData.nombre),
           where("activo", "==", true),
-          orderBy("createdAt", "desc")
+          orderBy("createdAt", "desc"),
         );
 
         const productosSnapshot = await getDocs(productosQuery);
-        const productosData = productosSnapshot.docs.map(doc => ({
+        const productosData = productosSnapshot.docs.map((doc) => ({
           id: doc.id,
-          ...doc.data()
+          ...doc.data(),
         }));
 
         setProductos(productosData);
@@ -71,7 +71,9 @@ export default function CategoriaPage({ addToCart }) {
         <div className="categoria-not-found">
           <h2>Categoría no encontrada</h2>
           <p>La categoría que buscas no existe.</p>
-          <Link to="/" className="back-link">Volver al inicio</Link>
+          <Link to="/" className="back-link">
+            Volver al inicio
+          </Link>
         </div>
       </div>
     );
@@ -105,13 +107,17 @@ export default function CategoriaPage({ addToCart }) {
             <div className="categoria-empty">
               <h3>No hay productos en esta categoría</h3>
               <p>Pronto tendremos nuevos productos disponibles.</p>
-              <Link to="/" className="back-link">Ver otros productos</Link>
+              <Link to="/" className="back-link">
+                Ver otros productos
+              </Link>
             </div>
           ) : (
             <>
               <div className="categoria-info">
                 <h2>Productos en {categoria.nombre}</h2>
-                <p className="productos-count">Mostrando {productos.length} productos</p>
+                <p className="productos-count">
+                  Mostrando {productos.length} productos
+                </p>
               </div>
 
               <div className="productos-grid">

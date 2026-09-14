@@ -1,3 +1,59 @@
+/* ==========================================================================
+   NUEVOS ESTILOS PARA EL EFECTO HOVER (SOLO CAMBIO DE OPACIDAD E ICONO)
+   ========================================================================== */
+
+/* 1. Modificamos el hover original de tu imagen para que baje su opacidad */
+.item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Mantenemos tu transición de zoom y agregamos la opacidad */
+  transition:
+    transform 0.5s ease,
+    opacity 0.4s ease;
+}
+
+.item:hover img {
+  transform: scale(1.05); /* Tu zoom original */
+  opacity: 0.65; /* Esto hace que la imagen baje su opacidad al pasar el mouse */
+}
+
+/* 2. Contenedor del logo de Instagram (Capa negra de fondo eliminada, ahora es transparente) */
+.instagram-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: transparent; /* Sin fondos raros ni desenfoques */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+/* 3. Estilos del ícono SVG */
+.instagram-icon {
+  color: #ffffff; /* Color blanco para el logo */
+  width: 45px;
+  height: 45px;
+  filter: drop-shadow(
+    0px 2px 8px rgba(0, 0, 0, 0.5)
+  ); /* Sombra para que resalte si la foto es clara */
+  transform: scale(0.8);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 4. Activación al hacer Hover */
+.item:hover .instagram-overlay {
+  opacity: 1;
+}
+
+.item:hover .instagram-icon {
+  transform: scale(1);
+}
 .lookbook-section {
   width: 100%;
   padding: 60px 20px;

@@ -5,9 +5,10 @@ import {
   Route,
   Navigate,
   Link,
+  useFetcher,
 } from "react-router-dom";
 //hook
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "./firebaseConfig";
 import { doc, getDoc } from "firebase/firestore";
@@ -15,18 +16,21 @@ import { signOut } from "firebase/auth";
 
 // 📄 Páginas
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Dashboard from "./pages/Dashboard";
-import ProductDetail from "./pages/ProductDetail";
-import MyOrders from "./pages/MisOrdenes";
-import ClearanceSale from "./pages/ClearanceSale"; // El componente que creamos arriba
-import CategoriaPage from "./pages/CategoriaPage";
-import Shopall from "./pages/Shopall";
+import Login from "./modules/auth/pages/Login";
+import Register from "./modules/auth/pages/Register";
+import Dashboard from "./modules/admin/pages/Dashboard";
+import ProductDetail from "./modules/products/pages/ProductDetail";
+import MyOrders from "./modules/orders/pages/MisOrdenes";
+import ClearanceSale from "./modules/products/pages/ClearanceSale"; // El componente que creamos arriba
+import CategoriaPage from "./modules/core/componentes/CategoriaPage";
+import Shopall from "./modules/products/pages/Shopall";
+import Pack from "./modules/products/pages/pack";
+
+import Account from "./modules/auth/pages/Account";
 // 🧩 Componentes
-import Navbar from "./components/Navbar";
-import Sidebar from "./components/Sidebar";
-import Cart from "./components/Cart";
+import Navbar from "./modules/core/componentes/Navbar";
+import Sidebar from "./modules/core/componentes/Sidebar";
+import Cart from "./modules/cart/components/Cart";
 
 import "./App.css";
 // 🔹 Componente de carga mientras Firebase responde
@@ -165,6 +169,7 @@ function App() {
           <Navbar
             cartCount={totalItems}
             user={user}
+            role={role} /* newww */
             handleLogout={handleLogout}
             setIsSidebarOpen={setIsSidebarOpen}
           />
@@ -176,9 +181,11 @@ function App() {
                 path="/producto/:id"
                 element={<ProductDetail addToCart={addToCart} />}
               />
-              {/* El 'path' es lo que el usuario escribe en el navegador (ej: www.tuweb.com/sale) */}
+              {/* El 'path' es lo que el usuario escribe en el navegador (ej: www.tuweb.com/sale)
+               el clearancesale es el nombre de la page */}
               <Route path="/sale" element={<ClearanceSale />} />
               <Route path="/shop-all" element={<Shopall />} />
+              <Route path="/packs" element={<Pack addToCart={addToCart} />} />
               <Route
                 path="/categoria/:slug"
                 element={<CategoriaPage addToCart={addToCart} />}
@@ -206,6 +213,16 @@ function App() {
               <Route
                 path="/mis-ordenes"
                 element={user ? <MyOrders /> : <Navigate to="/login" />}
+              />
+              <Route
+                path="/cuenta"
+                element={
+                  user && role !== "admin" ? (
+                    <Account />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
               />
               <Route
                 path="/dashboard"

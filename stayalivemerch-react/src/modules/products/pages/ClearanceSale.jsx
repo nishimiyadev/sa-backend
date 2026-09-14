@@ -7,9 +7,9 @@ import {
   limit,
   startAfter,
 } from "firebase/firestore";
-import { db } from "../firebaseConfig";
+import { db } from "../../../firebaseConfig";
 import "./ClearanceSale.css";
-import Footer from "../components/Footer";
+import Footer from "../../core/componentes/Footer";
 // Mapeo de iconos de cuadrícula (puedes usar imágenes o emojis)
 const gridIcons = {
   single: "⬜",

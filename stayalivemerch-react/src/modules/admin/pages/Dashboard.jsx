@@ -1,6 +1,6 @@
 // src/pages/Dashboard.jsx
 import { useState, useEffect } from "react";
-import { db, auth } from "../firebaseConfig";
+import { db, auth } from "@/firebaseConfig";
 import {
   collection,
   addDoc,
@@ -41,7 +41,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [imagenCat, setImagenCat] = useState("");
   const [slugCat, setSlugCat] = useState("");
-const [modelosSeleccionados, setModelosSeleccionados] = useState([]);
+  const [modelosSeleccionados, setModelosSeleccionados] = useState([]);
   const [nuevaMarca, setNuevaMarca] = useState("iPhone"); // Marca por defecto
   const MARCAS_DISPONIBLES = ["iPhone", "Samsung", "Xiaomi", "Motorola"];
 
@@ -151,23 +151,23 @@ const [modelosSeleccionados, setModelosSeleccionados] = useState([]);
 
   // --- 1. EFECTO PARA AUTH Y DATOS EN TIEMPO REAL (Categorías, Productos, etc.) ---
 
-
   // --- 2. EFECTO PARA CARGAR EL LOOKBOOK (Solo cuando entras a la pestaña) ---
   useEffect(() => {
-
     if (tabActiva === "home-custom") {
-    const cargarLookbook = async () => {
-      try {
-        const docRef = doc(db, "configuracion", "lookbook");
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setFotosLookbook(docSnap.data().imagenes || ["", "", "", "", "", ""]);
-          setFraseLookbook(docSnap.data().frase || "");
+      const cargarLookbook = async () => {
+        try {
+          const docRef = doc(db, "configuracion", "lookbook");
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            setFotosLookbook(
+              docSnap.data().imagenes || ["", "", "", "", "", ""],
+            );
+            setFraseLookbook(docSnap.data().frase || "");
+          }
+        } catch (error) {
+          console.error("Error al cargar lookbook:", error);
         }
-      } catch (error) {
-        console.error("Error al cargar lookbook:", error);
-      }
-    };
+      };
 
       cargarLookbook();
     }

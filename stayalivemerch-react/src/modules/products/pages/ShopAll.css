@@ -1,0 +1,312 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap");
+
+.shop-all-page {
+  width: 100%;
+  background-color: #ffffff;
+  font-family: "Playfair Display", Georgia, serif;
+  color: #b83a26;
+  padding-top: 20px;
+}
+
+.shop-center-container {
+  max-width: 1750px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-all-title {
+  text-align: center;
+  font-size: 2.8rem;
+  font-weight: 400;
+  margin-bottom: 40px;
+}
+
+/* ==========================================================================
+   BARRA DE CONTROLES SUPERIOR
+   ========================================================================== */
+.shop-controls-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(184, 58, 38, 0.2);
+  padding-bottom: 15px;
+  margin-bottom: 30px;
+}
+
+.filter-trigger-btn {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  font-size: 1.35rem;
+  color: #b83a26;
+  cursor: pointer;
+  padding: 5px 0;
+}
+
+.filter-custom-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.sort-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.2rem;
+  font-style: italic;
+}
+
+.sort-select {
+  border: none;
+  background: transparent;
+  color: #b83a26;
+  font-family: "Playfair Display", serif;
+  font-size: 1.2rem;
+  cursor: pointer;
+  outline: none;
+  padding-right: 20px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b83a26' stroke-width='2.5'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+  background-repeat: no-repeat;
+  background-position: right center;
+}
+
+/* ==========================================================================
+   LAYOUT GRID ADAPTABLE (ABIERTO / CERRADO)
+   ========================================================================== */
+.shop-main-layout {
+  display: grid;
+  grid-template-columns: 290px 1fr; /* Estado cuando Filtros está activo */
+  gap: 45px;
+  align-items: start;
+  transition:
+    grid-template-columns 0.3s cubic-bezier(0.25, 1, 0.5, 1),
+    gap 0.3s ease;
+  margin-bottom: 30px;
+}
+
+/* CORRECCIÓN: Al iniciar cerrado, se transforma a 0px ocultando la barra lateral por completo */
+.shop-main-layout.sidebar-hidden {
+  grid-template-columns: 0px 1fr;
+  gap: 0px;
+}
+
+.filters-sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s;
+  visibility: visible;
+  opacity: 1;
+}
+
+.shop-main-layout.sidebar-hidden .filters-sidebar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   DISEÑO LIMPIO DE ACORDEONES (TODOS COLAPSADOS AL INICIO)
+   ========================================================================== */
+.filter-accordion-group {
+  border-bottom: none;
+  margin-bottom: 5px;
+}
+
+.filter-accordion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  font-size: 1.35rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.accordion-arrow {
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid #b83a26;
+  border-bottom: 1.5px solid #b83a26;
+  transform: rotate(45deg);
+  transition: transform 0.3s ease;
+}
+
+.filter-accordion-group.is-open .accordion-arrow {
+  transform: rotate(-135deg);
+}
+
+/* Manejo de altura animada fluida con Grid */
+.filter-accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s ease-out;
+}
+
+.filter-accordion-group.is-open .filter-accordion-content {
+  grid-template-rows: 1fr;
+}
+
+.filter-options-list {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0px 0 2px 0;
+  border-bottom: none;
+}
+
+.custom-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  font-size: 1.15rem;
+}
+
+.custom-checkbox-label input {
+  display: none;
+}
+
+.checkbox-box {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #b83a26;
+  border-radius: 5px;
+  display: inline-block;
+  position: relative;
+}
+
+.custom-checkbox-label input:checked + .checkbox-box {
+  background-color: #b83a26;
+}
+
+.custom-checkbox-label input:checked + .checkbox-box::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ==========================================================================
+   GRILLA DE PRODUCTOS MAXIMIZADA
+   ========================================================================== */
+.products-display-area {
+  width: 100%;
+}
+
+.shop-products-grid {
+  display: grid;
+  /* Mantiene las 4 columnas premium y se expande en paralelo al ancho disponible */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.shop-loading,
+.shop-empty {
+  text-align: center;
+  font-size: 1.3rem;
+  padding: 80px 0;
+  font-style: italic;
+  color: #b83a26;
+}
+
+/* ==========================================================================
+   CORRECCIÓN: ENTORNO SEGURO PARA LA PAGINACIÓN
+   ========================================================================== */
+.shop-pagination-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+  margin-top: 20px;
+  border-top: 1px solid rgba(184, 58, 38, 0.15);
+  clear: both;
+}
+
+.shop-pagination {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.pagination-arrow-btn {
+  background: transparent;
+  border: none;
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  font-size: 1.25rem;
+  color: #b83a26;
+  cursor: pointer;
+}
+
+.pagination-arrow-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.pagination-numbers {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.page-num {
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  color: #b83a26;
+}
+
+.page-num.active-page {
+  font-weight: 700;
+  border-bottom: 2px solid #b83a26;
+}
+
+/* ==========================================================================
+   FOOTER COMPLETO INTERNO
+   ========================================================================== */
+.shop-fullwidth-footer-trigger {
+  width: 100vw;
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  background-color: #000000;
+}
+
+/* Media Queries Responsivas */
+@media (max-width: 1200px) {
+  .shop-products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .shop-main-layout,
+  .shop-main-layout.sidebar-hidden {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .shop-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

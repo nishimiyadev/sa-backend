@@ -1,0 +1,81 @@
+/* Contenedor principal que oculta el desbordamiento */
+.marquee-container {
+  overflow: hidden;
+  width: 100%;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #000; /* Opcional: bordes como estética de marca */
+  border-bottom: 1px solid #000;
+}
+
+/* La pista que se mueve de derecha a izquierda */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: scrollMarquee 25s linear infinite;
+}
+
+/* Detener la animación cuando el usuario pasa el mouse (opcional, quítalo si no lo quieres) */
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Cada bloque individual dentro del carrusel */
+.marquee-item {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 350px; /* Ajusta la altura según tu diseño */
+  width: 300px; /* Ajusta el ancho de cada sección */
+  box-sizing: border-box;
+}
+
+/* Estilos de las imágenes para que cubran su contenedor */
+.marquee-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Variaciones de fondos basadas en tu imagen */
+.bg-cream {
+  background-color: #fffde9; /* Amarillo crema suave */
+  padding: 0 40px;
+}
+
+.bg-red {
+  background-color: #d61c1c; /* Rojo vibrante */
+}
+
+/* Estilos de texto */
+.italic-serif {
+  font-family: "Georgia", serif;
+  font-style: italic;
+  font-size: 1.8rem;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.text-white {
+  color: #ffffff;
+}
+
+.text-red {
+  color: #d61c1c;
+}
+
+/* ANIMACIÓN KEYFRAMES
+  Se desplaza exactamente el 50% porque duplicamos el contenido en el JSX.
+  Al llegar al 50%, se reinicia instantáneamente a 0% sin que el ojo lo note.
+*/
+@keyframes scrollMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

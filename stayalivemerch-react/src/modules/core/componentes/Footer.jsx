@@ -129,9 +129,7 @@ const Footer = () => {
           </div>
 
           <div className="copyright-country">
-            <p>
-              <p>© 2026 STAYALIVE. Todos los derechos reservados. | Perú</p>
-            </p>
+            <p>© 2026 STAYALIVE. Todos los derechos reservados. | Perú</p>
           </div>
         </div>
       </div>

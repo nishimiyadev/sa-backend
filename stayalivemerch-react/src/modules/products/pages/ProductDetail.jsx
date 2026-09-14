@@ -1,10 +1,10 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebaseConfig";
+import { db } from "@/firebaseConfig";
 import "./ProductDetail.css";
-import Footer from "../components/Footer";
-import RhodeSection from "../components/RhodeSection";
+import Footer from "@/modules/core/componentes/Footer";
+import RhodeSection from "@/modules/products/components/RhodeSection";
 export default function ProductDetail({ addToCart }) {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
@@ -64,11 +64,11 @@ export default function ProductDetail({ addToCart }) {
     return `${start.toLocaleDateString("en-US", options)} - ${end.toLocaleDateString("en-US", options)}`;
   };
 
- const filteredModels = product.modelosCompatibles || [];
+  const filteredModels = product.modelosCompatibles || [];
 
   const handleAddToCart = () => {
     let productToAdd = { ...product, cantidad: quantity };
-    
+
     // Validación según categoría
     if (product.categoria === "Case") {
       if (!selectedModel) {
@@ -76,7 +76,9 @@ export default function ProductDetail({ addToCart }) {
         return;
       }
       productToAdd.modelo = selectedModel;
-    } else if (["Polo", "Polos", "Hoodie", "Baby Tee"].includes(product.categoria)) {
+    } else if (
+      ["Polo", "Polos", "Hoodie", "Baby Tee"].includes(product.categoria)
+    ) {
       if (!selectedSize) {
         alert("Por favor, selecciona una talla.");
         return;
@@ -92,7 +94,7 @@ export default function ProductDetail({ addToCart }) {
       }
       productToAdd.color = selectedColor;
     }
-    
+
     addToCart(productToAdd);
   };
   return (
@@ -163,41 +165,46 @@ export default function ProductDetail({ addToCart }) {
                 </select>
               </div>
             </>
-          ) : ["Polo", "Polos", "Hoodie", "Baby Tee"].includes(product.categoria) ? (
+          ) : ["Polo", "Polos", "Hoodie", "Baby Tee"].includes(
+              product.categoria,
+            ) ? (
             <>
               {/* SELECTOR DE TALLA PARA ROPA */}
               <div className="selector-group">
                 <label className="selector-label">Talla:</label>
                 <div className="size-selector">
-                  {(product.ropaDetails?.tallas || ["S", "M", "L", "XL"]).map((talla) => (
-                    <button
-                      key={talla}
-                      className={`size-btn ${selectedSize === talla ? "active" : ""}`}
-                      onClick={() => setSelectedSize(talla)}
-                    >
-                      {talla}
-                    </button>
-                  ))}
+                  {(product.ropaDetails?.tallas || ["S", "M", "L", "XL"]).map(
+                    (talla) => (
+                      <button
+                        key={talla}
+                        className={`size-btn ${selectedSize === talla ? "active" : ""}`}
+                        onClick={() => setSelectedSize(talla)}
+                      >
+                        {talla}
+                      </button>
+                    ),
+                  )}
                 </div>
               </div>
 
               {/* SELECTOR DE COLOR */}
-              {product.ropaDetails?.colores && product.ropaDetails.colores.length > 0 && (
-                <div className="selector-group">
-                  <label className="selector-label">Color:</label>
-                  <div className="color-selector">
-                    {product.ropaDetails.colores.map((color) => (
-                      <button
-                        key={color}
-                        className={`color-btn ${selectedColor === color ? "active" : ""}`}
-                        onClick={() => setSelectedColor(color)}
-                      >
-                        {color}
-                      </button>
-                    ))}
+              {product.ropaDetails?.colores &&
+                product.ropaDetails.colores.length > 0 && (
+                  <div className="selector-group">
+                    <label className="selector-label">Color:</label>
+                    <div className="color-selector">
+                      {product.ropaDetails.colores.map((color) => (
+                        <button
+                          key={color}
+                          className={`color-btn ${selectedColor === color ? "active" : ""}`}
+                          onClick={() => setSelectedColor(color)}
+                        >
+                          {color}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {/* TIPO DE PRENDA */}
               {product.ropaDetails?.tipo && (
@@ -242,7 +249,10 @@ export default function ProductDetail({ addToCart }) {
               className="main-add-btn"
               disabled={
                 (product.categoria === "Case" && !selectedModel) ||
-                (["Polo", "Polos", "Hoodie", "Baby Tee"].includes(product.categoria) && !selectedSize) ||
+                (["Polo", "Polos", "Hoodie", "Baby Tee"].includes(
+                  product.categoria,
+                ) &&
+                  !selectedSize) ||
                 (product.categoria === "Taza" && !selectedColor)
               }
             >
@@ -288,7 +298,8 @@ export default function ProductDetail({ addToCart }) {
       </div>
 
       {/* --- SECCIÓN RHODE DINÁMICA --- */}
-     {product.categoria === "Case" && product.rhodeDetails?.titulo && (  <>
+      {product.categoria === "Case" && product.rhodeDetails?.titulo && (
+        <>
           {/* Primera sección: Texto a la izquierda, Imagen a la derecha */}
           <RhodeSection
             rhodeDetails={product.rhodeDetails}

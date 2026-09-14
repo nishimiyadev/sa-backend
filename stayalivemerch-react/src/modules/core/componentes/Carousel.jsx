@@ -4,7 +4,7 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 
-import ProductCard from "./ProductCard";
+import ProductCard from "../../products/components/ProductCard";
 import "./Carousel.css";
 
 export default function Carousel({ products, addToCart }) {

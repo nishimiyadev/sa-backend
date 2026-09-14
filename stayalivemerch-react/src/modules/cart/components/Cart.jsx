@@ -1,6 +1,6 @@
 import React from "react";
 import { useState } from "react";
-import { db, auth } from "../firebaseConfig";
+import { db, auth } from "@/firebaseConfig";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 
 export default function Cart({

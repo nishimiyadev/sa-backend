@@ -11,9 +11,10 @@ export default function BundleSets() {
             <span className="badge-new">NEW</span>
           </div>
           <p className="bundle-description">
-            30% OFF our matching phone case sets!
+            30% de descuento en nuestros conjuntos de fundas para teléfono a
+            juego.
           </p>
-          <Link to="/categoria/bundles" className="btn-shop-now">
+          <Link to="/packs" className="btn-shop-now">
             SHOP NOW
           </Link>
         </div>
