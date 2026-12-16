@@ -26,21 +26,62 @@ const client = new MercadoPagoConfig({
 
 app.post("/create-preference", async (req, res) => {
   try {
-    const { items, orderId } = req.body;
+    const { items = [], orderId, discountAmount = 0 } = req.body;
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: "El carrito está vacío" });
+    }
+
+    const rawSubtotal = items.reduce((acc, item) => {
+      const price = Number(item.unit_price ?? item.price);
+      const qty = Number(item.quantity);
+      return (
+        acc + (Number.isFinite(price) && Number.isFinite(qty) ? price * qty : 0)
+      );
+    }, 0);
+
+    const safeDiscount = Math.min(
+      Math.max(Number(discountAmount) || 0, 0),
+      rawSubtotal,
+    );
+    const factor =
+      rawSubtotal > 0 ? (rawSubtotal - safeDiscount) / rawSubtotal : 1;
+
+    const mpItems = items.map((item) => {
+      const basePrice = Number(item.unit_price ?? item.price);
+      const qty = Number(item.quantity);
+      const finalUnitPrice = Number((basePrice * factor).toFixed(2));
+
+      return {
+        title: String(item.title || "Producto StayAlive"),
+        unit_price: finalUnitPrice,
+        quantity: qty,
+        currency_id: "PEN",
+      };
+    });
+
+    const invalidItem = mpItems.find(
+      (it) =>
+        !Number.isFinite(it.unit_price) ||
+        it.unit_price <= 0 ||
+        !Number.isInteger(it.quantity) ||
+        it.quantity <= 0,
+    );
+
+    if (invalidItem) {
+      return res
+        .status(400)
+        .json({ error: "Precio o cantidad inválida en los productos" });
+    }
 
     const preference = new Preference(client);
 
     const response = await preference.create({
       body: {
-        items: items.map((item) => ({
-          title: item.title,
-          unit_price: Number(item.price),
-          quantity: Number(item.quantity),
-          currency_id: "PEN",
-        })),
+        items: mpItems,
         external_reference: orderId,
         metadata: {
-          orderId: orderId, // IMPORTANTE
+          orderId: orderId,
         },
         back_urls: {
           success: "https://stayalivemerch.web.app/success",
@@ -51,10 +92,10 @@ app.post("/create-preference", async (req, res) => {
         auto_return: "approved",
       },
     });
-    // response.init_point es para producción, response.sandbox_init_point es para pruebas
+
     res.json({ init_point: response.sandbox_init_point });
   } catch (error) {
-    console.error(error);
+    console.error("Error creando preferencia:", error);
     res.status(500).json({ error: "Error creando preferencia" });
   }
 });
