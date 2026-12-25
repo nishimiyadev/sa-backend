@@ -1,41 +1,14 @@
-/* Sidebar.css */
-:root {
-  --sidebar-width: 300px;
-  --transition-speed: 0.4s;
-  --accent-color: #ff94e3e7; /* Color para el Sale */
-}
-/* Sidebar.css */
-.sidebar-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 320px; /* Ancho fijo */
-  height: 100vh;
-  background: white;
-  z-index: 2000; /* Por encima de todo */
-  transform: translateX(-100%);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  display: flex;
-  flex-direction: column;
-  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.05);
-}
-
-.sidebar-container.open {
-  transform: translateX(0);
-}
-
 .sidebar-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.3);
+  inset: 0;
+  background-color: rgba(28, 20, 25, 0.36);
   backdrop-filter: blur(2px);
   z-index: 1999;
   opacity: 0;
   visibility: hidden;
-  transition: 0.3s;
+  transition:
+    opacity 0.28s ease,
+    visibility 0.28s ease;
 }
 
 .sidebar-overlay.active {
@@ -43,66 +16,181 @@
   visibility: visible;
 }
 
-.sidebar-header {
-  padding: 24px;
+.sidebar-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(430px, 100vw);
+  height: 100dvh;
+  background-color: #f9ecec;
+  color: #231b20;
+  z-index: 2000;
+  transform: translateX(-100%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #f0f0f0;
+  border-right: 1px solid #ead4d6;
+  box-shadow: 14px 0 38px rgba(35, 27, 32, 0.12);
 }
 
-.sidebar-logo-text {
+.sidebar-container.open {
+  transform: translateX(0);
+}
+
+/* CABECERA */
+.sidebar-header {
+  padding: 20px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ead4d6;
+}
+
+.sidebar-brand {
+  font-size: 0.92rem;
   font-weight: 800;
-  font-size: 0.9rem;
-  letter-spacing: 2px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #231b20;
+}
+
+.close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #231b20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.close-btn:hover {
+  background-color: rgba(35, 27, 32, 0.06);
+  transform: rotate(90deg);
+}
+
+/* ITEMS DEL MENÚ */
+.sidebar-content {
+  flex: 1;
+  overflow-y: auto;
 }
 
 .sidebar-links {
   list-style: none;
-  padding: 10px 0;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar-links li {
+  border-bottom: 1px solid #ead4d6;
 }
 
 .sidebar-links li a,
-.logout-btn-side {
+.sidebar-account-btn {
+  width: 100%;
+  padding: 20px 26px;
   display: flex;
   align-items: center;
-  padding: 18px 24px;
+  justify-content: space-between;
+  gap: 14px;
   text-decoration: none;
-  color: #1a1a1a;
-  font-weight: 500;
-  gap: 15px;
-  transition: background 0.2s;
-  width: 100%;
+  background: transparent;
   border: none;
-  background: none;
-  cursor: pointer;
+  color: #231b20;
   font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    padding-left 0.2s ease;
 }
 
-.sidebar-links li a:hover {
-  background: #f8f8f8;
-}
-
-.sidebar-links li a span {
-  flex: 1;
+.sidebar-links li a:hover,
+.sidebar-account-btn:hover {
+  background-color: #f3e0e2;
+  padding-left: 30px;
 }
 
 .arrow {
-  color: #ccc;
+  color: #7c6773;
+  flex-shrink: 0;
 }
 
-.sale-link-sidebar {
-  color: #ff4d4d !important;
+.account-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.sidebar-divider {
-  height: 1px;
-  background: #f0f0f0;
-  margin: 20px 24px;
+.sidebar-account-btn.is-logout {
+  color: #9f2a42;
 }
 
-.close-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
+/* PIE: REDES + PAÍS Y MONEDA */
+.sidebar-footer {
+  padding: 20px 26px 24px;
+  border-top: 1px solid #ead4d6;
+  background-color: #f5e4e5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sidebar-socials {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-social-link {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #dcbec2;
+  background-color: #fcf5f5;
+  color: #231b20;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.sidebar-social-link:hover {
+  background-color: #231b20;
+  border-color: #231b20;
+  color: #f9ecec;
+}
+
+.tiktok-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.sidebar-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background-color: #fcf5f5;
+  border: 1px solid #dcbec2;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #231b20;
 }

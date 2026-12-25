@@ -7,6 +7,8 @@ import {
   orderBy,
   where,
   doc,
+  limit,
+  onSnapshot,
   getDoc,
 } from "firebase/firestore";
 
@@ -17,7 +19,7 @@ import CollectionList from "@/components/CollectionList";
 import BundleSets from "@/modules/core/componentes/BundleSets";
 import Footer from "@/modules/core/componentes/Footer";
 import FAQ from "../modules/core/componentes/FAQ";
-import Lookbook from "../modules/core/componentes/Lookbook";
+import Lookbook from "@/modules/core/componentes/Lookbook";
 import Marquee from "../modules/core/componentes/Marquee";
 
 export default function Home({ addToCart }) {
@@ -55,7 +57,14 @@ export default function Home({ addToCart }) {
 
     const obtenerCategorias = async () => {
       try {
-        const snapshot = await getDocs(collection(db, "categorias"));
+        // 1. Creamos la consulta filtrando solo las que tienen destacada == true (máximo 5)
+        const q = query(
+          collection(db, "categorias"),
+          where("destacada", "==", true),
+          limit(5),
+        );
+
+        const snapshot = await getDocs(q);
         const data = snapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
@@ -63,7 +72,7 @@ export default function Home({ addToCart }) {
 
         setCategorias(data);
       } catch (error) {
-        console.error("Error cargando categorías:", error);
+        console.error("Error cargando categorías destacadas:", error);
       }
     };
     // 2. NUEVA FUNCIÓN PARA TRAER EL LOOKBOOK
@@ -79,9 +88,31 @@ export default function Home({ addToCart }) {
       }
     };
 
+    const qCategorias = query(
+      collection(db, "categorias"),
+      where("destacada", "==", true),
+      limit(5),
+    );
+
+    const unsubscribeCategorias = onSnapshot(
+      qCategorias,
+      (snapshot) => {
+        const data = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setCategorias(data);
+      },
+      (error) => {
+        console.error("Error cargando categorías destacadas:", error);
+      },
+    );
     obtenerCategorias();
     obtenerLookbook();
     obtenerProductos();
+    return () => {
+      unsubscribeCategorias();
+    };
   }, []);
 
   if (loading) {

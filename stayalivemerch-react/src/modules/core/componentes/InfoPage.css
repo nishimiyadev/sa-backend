@@ -1,0 +1,429 @@
+.sa-info-page {
+  --accent-bg: #f4e7f0;
+  --accent-border: #e3c8db;
+  --accent-pill: #ebd4e4;
+  --accent-text: #5b3b50;
+  --hero-ink: #241920;
+
+  background-color: #fcf9f6;
+  color: #241d22;
+  min-height: 75vh;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+/* Tema verde pastel vintage */
+.sa-info-page.theme-sage {
+  --accent-bg: #e3ece2;
+  --accent-border: #c5d6c4;
+  --accent-pill: #d3e2d2;
+  --accent-text: #365239;
+  --hero-ink: #1b281d;
+}
+
+/* --- HERO SUPERIOR PASTEL --- */
+.sa-page-hero {
+  position: relative;
+  background-color: var(--accent-bg);
+  color: var(--hero-ink);
+  padding: 64px 24px 72px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.sa-page-hero-inner {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.sa-page-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--accent-text);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+.sa-page-title {
+  margin: 0 0 14px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4.2vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+
+.sa-page-lead {
+  margin: 0 auto;
+  max-width: 600px;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--accent-text);
+}
+
+/* Borde ondulado sutil inferior del hero */
+.sa-scallop-divider {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  background-color: #fcf9f6;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+}
+
+/* --- BLOQUE EDITORIAL --- */
+.sa-page-editorial {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 56px 24px;
+}
+
+.sa-editorial-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.sa-script-accent {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 1.55rem;
+  color: var(--accent-text);
+  margin-bottom: 14px;
+}
+
+.sa-editorial-copy p {
+  margin: 0 0 16px;
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: #3b3238;
+}
+
+.sa-editorial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.sa-btn-dark {
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: none;
+  background-color: #1f191d;
+  color: #fcf9f6;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.sa-btn-dark:hover {
+  background-color: #382e35;
+}
+
+.sa-btn-soft {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-bg);
+  color: var(--hero-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sa-btn-soft:hover {
+  background-color: var(--accent-pill);
+}
+
+/* Marco estilo lámina vintage */
+.sa-photo-frame {
+  background-color: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  padding: 18px;
+  text-align: center;
+}
+
+.sa-photo-mat {
+  background-color: #fcf9f6;
+  border-radius: 14px;
+  padding: 24px;
+  aspect-ratio: 4 / 4.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sa-photo-img {
+  max-width: 78%;
+  max-height: 78%;
+  object-fit: contain;
+  display: block;
+}
+
+.sa-photo-caption {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+/* --- PUNTOS CLAVE --- */
+.sa-page-pillars {
+  background-color: var(--accent-bg);
+  border-top: 1px solid var(--accent-border);
+  border-bottom: 1px solid var(--accent-border);
+  padding: 52px 24px;
+}
+
+.sa-pillars-container {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.sa-pillars-heading {
+  margin: 0 0 28px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.65rem;
+  font-weight: 400;
+  color: var(--hero-ink);
+}
+
+.sa-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.sa-pillar-card {
+  background-color: #fcf9f6;
+  border: 1px solid var(--accent-border);
+  border-radius: 18px;
+  padding: 24px;
+}
+
+.sa-pillar-num {
+  display: inline-block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--accent-text);
+  margin-bottom: 10px;
+}
+
+.sa-pillar-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--hero-ink);
+}
+
+.sa-pillar-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #4a4047;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 900px) {
+  .sa-editorial-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .sa-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   VISTA SIMPLIFICADA PARA "AYUDA" (FONDO + TARJETA CENTRAL)
+   ========================================================= */
+.sa-help-page {
+  --accent-bg: #f4e7f0;
+  --accent-border: #dec2d6;
+  --accent-pill: #ebd4e4;
+  --accent-text: #5b3b50;
+  --hero-ink: #241920;
+
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+.sa-help-page.theme-sage {
+  --accent-bg: #e3ece2;
+  --accent-border: #c1d4c0;
+  --accent-pill: #d3e2d2;
+  --accent-text: #365239;
+  --hero-ink: #1b281d;
+}
+
+/* Fondo pastel con textura suave */
+.sa-help-backdrop-pattern {
+  flex: 1;
+  background-color: var(--accent-bg);
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.55) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 22px 22px;
+  padding: clamp(36px, 6vw, 72px) 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tarjeta central tipo lámina vintage */
+.sa-help-card {
+  width: 100%;
+  max-width: 720px;
+  background-color: #fcf9f6;
+  border: 2px solid var(--accent-border);
+  outline: 6px solid rgba(252, 249, 246, 0.65);
+  border-radius: 28px;
+  padding: clamp(28px, 5vw, 48px);
+  text-align: center;
+  color: var(--hero-ink);
+  box-shadow: 0 20px 50px rgba(36, 25, 32, 0.08);
+}
+
+.sa-help-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background-color: var(--accent-bg);
+  color: var(--accent-text);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.sa-help-title {
+  margin: 0 0 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.sa-help-subtitle {
+  margin: 0 auto 24px;
+  max-width: 540px;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: #4a4047;
+}
+
+.sa-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.sa-help-actions a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sa-help-divider {
+  height: 1px;
+  background-color: var(--accent-border);
+  margin: 28px 0;
+}
+
+.sa-help-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+
+.sa-help-block {
+  background-color: #ffffff;
+  border: 1px solid var(--accent-border);
+  border-radius: 16px;
+  padding: 18px 22px;
+}
+
+.sa-help-block h3 {
+  margin: 0 0 10px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--hero-ink);
+}
+
+.sa-help-block ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.89rem;
+  line-height: 1.55;
+  color: #3b3238;
+}
+
+.sa-help-quicknav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--accent-border);
+}
+
+.sa-help-quicknav button {
+  border: 1px solid var(--accent-border);
+  background-color: transparent;
+  color: var(--accent-text);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sa-help-quicknav button:hover,
+.sa-help-quicknav button.is-active {
+  background-color: #1f191d;
+  border-color: #1f191d;
+  color: #fcf9f6;
+}

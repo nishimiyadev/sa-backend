@@ -7,6 +7,7 @@ import {
   getDoc,
   setDoc,
   deleteDoc,
+  updateDoc,
   doc,
   serverTimestamp,
   onSnapshot,
@@ -35,6 +36,8 @@ export default function Dashboard() {
   const [fotosLookbook, setFotosLookbook] = useState(["", "", "", "", "", ""]);
   const [fraseLookbook, setFraseLookbook] = useState("");
 
+  const [destacadosIds, setDestacadosIds] = useState([]);
+  const [busquedaDestacado, setBusquedaDestacado] = useState("");
   // Estados para Inputs de Modales
   const [nuevaCat, setNuevaCat] = useState("");
   const [nuevoModelo, setNuevoModelo] = useState(""); // El texto del nuevo celular
@@ -156,8 +159,14 @@ export default function Dashboard() {
     if (tabActiva === "home-custom") {
       const cargarLookbook = async () => {
         try {
-          const docRef = doc(db, "configuracion", "lookbook");
-          const docSnap = await getDoc(docRef);
+          const [docDestacados, docSnap] = await Promise.all([
+            doc(db, "configuracion", "destacados"),
+            getDoc(doc(db, "configuracion", "lookbook")),
+          ]);
+          if (docDestacados.exists()) {
+            setDestacadosIds(docDestacados.data().productIds || []);
+          }
+
           if (docSnap.exists()) {
             setFotosLookbook(
               docSnap.data().imagenes || ["", "", "", "", "", ""],
@@ -172,53 +181,6 @@ export default function Dashboard() {
       cargarLookbook();
     }
   }, [tabActiva]); // Este depende de la pestaña activa
-
-  // --- GESTIÓN DE CATEGORÍAS Y MODELOS ---
-  const guardarItem = async (coleccion, valor, setValor) => {
-    if (!valor.trim()) {
-      Swal.fire({
-        icon: "warning",
-        title: "Campo vacío",
-        text: "Por favor, escribe un nombre antes de añadir.",
-        background: "#1a1a1a",
-        color: "#fff",
-        confirmButtonColor: "#3085d6",
-      });
-      return;
-    }
-
-    try {
-      await addDoc(collection(db, coleccion), {
-        nombre: valor.trim(),
-        createdAt: serverTimestamp(),
-      });
-
-      setValor("");
-
-      // Notificación rápida tipo "Toast"
-      const Toast = Swal.mixin({
-        toast: true,
-        position: "top-end",
-        showConfirmButton: false,
-        timer: 2000,
-        background: "#1a1a1a",
-        color: "#fff",
-      });
-      Toast.fire({
-        icon: "success",
-        title: "¡Añadido con éxito!",
-      });
-    } catch (error) {
-      console.error(error);
-      Swal.fire({
-        icon: "error",
-        title: "Error de Firebase",
-        text: "No tienes permisos o la colección no existe.",
-        background: "#1a1a1a",
-        color: "#fff",
-      });
-    }
-  };
 
   const guardarCategoria = async () => {
     if (!nuevaCat.trim() || !imagenCat.trim() || !slugCat.trim()) {
@@ -238,6 +200,7 @@ export default function Dashboard() {
         nombre: nuevaCat.trim(),
         imagen: imagenCat.trim(),
         slug: slugCat.toLowerCase().replace(/\s+/g, "-"),
+        destacada: false,
         createdAt: serverTimestamp(),
       });
 
@@ -270,6 +233,65 @@ export default function Dashboard() {
       });
     }
   };
+
+  // 2️⃣ Función para activar/desactivar el estado 'destacada' (máximo 5)
+  const toggleDestacada = async (categoria) => {
+    const destacadasActuales = categorias.filter((c) => c.destacada);
+
+    // Si intenta seleccionar más de 5, mostramos advertencia con SweetAlert2
+    if (!categoria.destacada && destacadasActuales.length >= 5) {
+      Swal.fire({
+        icon: "info",
+        title: "Límite alcanzado",
+        text: "Solo puedes destacar un máximo de 5 categorías para el Home.",
+        background: "#1a1a1a",
+        color: "#fff",
+        confirmButtonColor: "#3085d6",
+      });
+      return;
+    }
+
+    try {
+      const catRef = doc(db, "categorias", categoria.id);
+      const nuevoEstado = !categoria.destacada;
+
+      await updateDoc(catRef, {
+        destacada: nuevoEstado,
+      });
+
+      // Actualizamos el estado local en React
+      setCategorias((prev) =>
+        prev.map((item) =>
+          item.id === categoria.id ? { ...item, destacada: nuevoEstado } : item,
+        ),
+      );
+
+      const Toast = Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 1500,
+        background: "#1a1a1a",
+        color: "#fff",
+      });
+      Toast.fire({
+        icon: "success",
+        title: nuevoEstado
+          ? "Categoría mostrada en Home ⭐"
+          : "Categoría quitada del Home",
+      });
+    } catch (error) {
+      console.error("Error al actualizar la categoría:", error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "No se pudo actualizar el estado de la categoría.",
+        background: "#1a1a1a",
+        color: "#fff",
+      });
+    }
+  };
+
   const guardarModeloConMarca = async () => {
     if (!nuevoModelo.trim()) {
       Swal.fire({
@@ -388,6 +410,11 @@ export default function Dashboard() {
         };
       } else if (nuevo.categoria === "Taza") {
         dataFinal.colores = nuevo.colores || [];
+      } else if (nuevo.categoria === "Pack") {
+        dataFinal.precioOriginal = nuevo.precioOriginal
+          ? Number(nuevo.precioOriginal)
+          : null;
+        dataFinal.badge = nuevo.badge || "only at stayalive";
       }
 
       await addDoc(collection(db, "productos"), dataFinal);
@@ -487,6 +514,51 @@ export default function Dashboard() {
       Swal.fire("Error", "No se pudo guardar en Firebase", "error");
     }
   };
+  const agregarADestacados = (id) => {
+    if (destacadosIds.includes(id)) return;
+    if (destacadosIds.length >= 6) {
+      Swal.fire("Límite", "Máximo 6 productos destacados.", "info");
+      return;
+    }
+    setDestacadosIds([...destacadosIds, id]);
+  };
+
+  const quitarDeDestacados = (id) => {
+    setDestacadosIds(destacadosIds.filter((item) => item !== id));
+  };
+
+  const moverDestacado = (index, direccion) => {
+    const nuevoOrden = [...destacadosIds];
+    const destino = index + direccion;
+    if (destino < 0 || destino >= nuevoOrden.length) return;
+    [nuevoOrden[index], nuevoOrden[destino]] = [
+      nuevoOrden[destino],
+      nuevoOrden[index],
+    ];
+    setDestacadosIds(nuevoOrden);
+  };
+
+  const guardarDestacados = async () => {
+    try {
+      await setDoc(
+        doc(db, "configuracion", "destacados"),
+        { productIds: destacadosIds, updatedAt: serverTimestamp() },
+        { merge: true },
+      );
+      Swal.fire({
+        icon: "success",
+        title: "¡Destacados actualizados!",
+        background: "#1a1a1a",
+        color: "#fff",
+        timer: 1800,
+        showConfirmButton: false,
+      });
+    } catch (error) {
+      console.error(error);
+      Swal.fire("Error", "No se pudieron guardar los destacados", "error");
+    }
+  };
+
   return (
     <div className="dashboard-wrapper">
       <aside className="sidebar">
@@ -546,17 +618,52 @@ export default function Dashboard() {
                   />
                   <input
                     type="text"
-                    placeholder="Slug (ej: camisetas)"
+                    placeholder="Slug (ej: POLO)"
                     value={slugCat}
                     onChange={(e) => setSlugCat(e.target.value)}
                   />
-                  <button onClick={guardarCategoria}>Añadir</button>
+                  <button onClick={guardarCategoria}> Añadir</button>
                 </div>
                 <div className="item-tags">
                   {categorias.map((c) => (
-                    <span key={c.id} className="tag">
-                      {c.nombre}{" "}
-                      <i onClick={() => eliminarItem("categorias", c.id)}>×</i>
+                    <span
+                      key={c.id}
+                      className={`tag ${c.destacada ? "tag-destacada" : ""}`}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        padding: "4px 10px",
+                        borderRadius: "16px",
+                        margin: "4px",
+                        background: c.destacada ? "#ffe4e6" : "#f1f5f9",
+                        color: c.destacada ? "#e11d48" : "#334155",
+                        border: c.destacada
+                          ? "1px solid #fda4af"
+                          : "1px solid #cbd5e1",
+                        fontWeight: c.destacada ? "600" : "normal",
+                      }}
+                    >
+                      {/* Botón de estrella interactivo */}
+                      <span
+                        onClick={() => toggleDestacada(c)}
+                        style={{ cursor: "pointer", fontSize: "14px" }}
+                        title={
+                          c.destacada ? "Quitar del Home" : "Mostrar en Home"
+                        }
+                      >
+                        {c.destacada ? "⭐" : "☆"}
+                      </span>
+
+                      {c.nombre}
+
+                      {/* Eliminar categoría */}
+                      <i
+                        onClick={() => eliminarItem("categorias", c.id)}
+                        style={{ cursor: "pointer", marginLeft: "4px" }}
+                      >
+                        ×
+                      </i>
                     </span>
                   ))}
                 </div>
@@ -759,7 +866,26 @@ export default function Dashboard() {
                       ))}
                     </div>
                   )}
-
+                  {config?.fields.includes("packDetails") && (
+                    <>
+                      <input
+                        type="number"
+                        placeholder="Precio anterior tachado (ej: 70)"
+                        value={nuevo.precioOriginal}
+                        onChange={(e) =>
+                          setNuevo({ ...nuevo, precioOriginal: e.target.value })
+                        }
+                      />
+                      <input
+                        type="text"
+                        placeholder="Badge (ej: only at stayalive)"
+                        value={nuevo.badge}
+                        onChange={(e) =>
+                          setNuevo({ ...nuevo, badge: e.target.value })
+                        }
+                      />
+                    </>
+                  )}
                   <input
                     type="text"
                     placeholder="URL Imagen"
@@ -869,22 +995,163 @@ export default function Dashboard() {
             </section>
           </>
         )}
-        {/* SI LA TAB ES DASHBOARD, MUESTRA LO QUE YA TENÍAS */}
-        {tabActiva === "dashboard" && (
-          <>
-            <div className="quick-management-grid">
-              {/* Aquí va tu código de Categorías y Modelos que ya tienes */}
-            </div>
-            <section className="card horizontal-form-card">
-              {/* Aquí va tu formulario de Nuevo Producto */}
-            </section>
-            {/* ... tu tabla de productos ... */}
-          </>
-        )}
 
         {/* SI LA TAB ES HOME-CUSTOM, MUESTRA EL NUEVO CÓDIGO */}
         {tabActiva === "home-custom" && (
           <div className="home-custom-container">
+            {/* BLOQUE DE DESTACADOS DEL HOME */}
+            <section
+              className="card management-card"
+              style={{ marginBottom: "20px" }}
+            >
+              <h3>⭐ Productos Destacados del Home (Máx. 6)</h3>
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: "20px",
+                  marginTop: "15px",
+                }}
+              >
+                {/* IZQUIERDA: BUSCAR Y ELEGIR DEL CATÁLOGO */}
+                <div>
+                  <input
+                    type="text"
+                    placeholder="Buscar producto por nombre..."
+                    value={busquedaDestacado}
+                    onChange={(e) => setBusquedaDestacado(e.target.value)}
+                    style={{ width: "100%", marginBottom: "10px" }}
+                  />
+                  <div
+                    style={{
+                      maxHeight: "260px",
+                      overflowY: "auto",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "8px",
+                    }}
+                  >
+                    {productos
+                      .filter((p) =>
+                        p.nombre
+                          .toLowerCase()
+                          .includes(busquedaDestacado.toLowerCase()),
+                      )
+                      .map((p) => {
+                        const yaEsta = destacadosIds.includes(p.id);
+                        return (
+                          <div
+                            key={p.id}
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              padding: "6px",
+                              border: "1px solid #eee",
+                              borderRadius: "8px",
+                            }}
+                          >
+                            <span
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
+                              }}
+                            >
+                              <img
+                                src={p.imagen}
+                                alt=""
+                                style={{
+                                  width: "32px",
+                                  height: "32px",
+                                  objectFit: "cover",
+                                  borderRadius: "4px",
+                                }}
+                              />
+                              {p.nombre}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={yaEsta}
+                              onClick={() => agregarADestacados(p.id)}
+                            >
+                              {yaEsta ? "Agregado" : "+ Añadir"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+
+                {/* DERECHA: ORDEN ACTUAL DEL CARRUSEL */}
+                <div>
+                  <p style={{ fontWeight: "600", marginBottom: "10px" }}>
+                    Orden en el carrusel ({destacadosIds.length}/6):
+                  </p>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "8px",
+                    }}
+                  >
+                    {destacadosIds.map((id, index) => {
+                      const prod = productos.find((p) => p.id === id);
+                      if (!prod) return null;
+                      return (
+                        <div
+                          key={id}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            padding: "6px 10px",
+                            background: "#f8fafc",
+                            borderRadius: "8px",
+                          }}
+                        >
+                          <span>
+                            <strong>#{index + 1}</strong> {prod.nombre}
+                          </span>
+                          <div style={{ display: "flex", gap: "4px" }}>
+                            <button
+                              type="button"
+                              onClick={() => moverDestacado(index, -1)}
+                              disabled={index === 0}
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moverDestacado(index, 1)}
+                              disabled={index === destacadosIds.length - 1}
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => quitarDeDestacados(id)}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={guardarDestacados}
+                    className="btn-save"
+                    style={{ marginTop: "15px" }}
+                  >
+                    Guardar Destacados
+                  </button>
+                </div>
+              </div>
+            </section>
+
             {/* BLOQUE DE FAQ */}
             <section className="card management-card">
               <h3>📁 Gestionar FAQ</h3>

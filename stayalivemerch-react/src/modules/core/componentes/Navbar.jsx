@@ -91,11 +91,11 @@ export default function Navbar({
             onClick={() => handleLinkClick("")}
           >
             <img
-              src="/LOGOSA.png"
+              src="/LOGOSAA.png"
               alt="StayAlive Logo"
               className="logo-image"
               onError={(e) => {
-                e.target.src = "/LOGOSA.jpg";
+                e.target.src = "/LOGOSAA.jpg";
               }}
             />
           </Link>

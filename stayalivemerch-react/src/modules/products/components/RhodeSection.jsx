@@ -3,11 +3,13 @@ import "./RhodeSetion.css";
 
 export default function RhodeSection({
   rhodeDetails,
+  categoria = "",
   brand = "iPhone",
+  tallas = [],
+  colores = [],
   image,
-  reverse,
+  reverse = false,
 }) {
-  // Si no hay rhodeDetails, no renderizar nada
   if (!rhodeDetails) {
     return null;
   }
@@ -17,11 +19,45 @@ export default function RhodeSection({
     material = "High-quality materials",
     perks = "Everyday use",
     fyi = "Designed for excellence",
-    imagenDetalle
+    imagenDetalle,
   } = rhodeDetails;
 
-  // Usar imagenDetalle si está disponible, sino usar image prop
   const displayImage = imagenDetalle || image;
+  const catNorm = categoria.toString().trim().toLowerCase();
+
+  // Etiqueta y valor dinámico según la categoría del producto
+  const getPrimarySpec = () => {
+    if (catNorm.includes("case")) {
+      return {
+        label: "WORKS WITH:",
+        value: `Select ${brand} models`,
+      };
+    }
+    if (["polo", "polos", "hoodie", "hoodies", "baby tee"].includes(catNorm)) {
+      return {
+        label: "AVAILABLE SIZES:",
+        value: tallas.length > 0 ? tallas.join(" · ") : "S · M · L · XL",
+      };
+    }
+    if (catNorm.includes("taza") || catNorm.includes("tote")) {
+      return {
+        label: colores.length > 0 ? "COLORS:" : "EDITION:",
+        value: colores.length > 0 ? colores.join(" · ") : "StayAlive Original",
+      };
+    }
+    if (catNorm.includes("pack")) {
+      return {
+        label: "SET TYPE:",
+        value: "Curated Bundle · Limited Drop",
+      };
+    }
+    return {
+      label: "COLLECTION:",
+      value: categoria || "StayAlive Merch",
+    };
+  };
+
+  const primarySpec = getPrimarySpec();
 
   return (
     <section className="rhode-full-width-section">
@@ -31,8 +67,8 @@ export default function RhodeSection({
           <h2 className="rhode-title-large">{titulo}</h2>
           <div className="rhode-specs-list">
             <div className="rhode-spec-row">
-              <span className="spec-label">WORKS WITH:</span>
-              <span className="spec-value">Select {brand} models</span>
+              <span className="spec-label">{primarySpec.label}</span>
+              <span className="spec-value">{primarySpec.value}</span>
             </div>
             <div className="rhode-spec-row">
               <span className="spec-label">MADE OF:</span>
@@ -51,7 +87,7 @@ export default function RhodeSection({
 
         {/* Lado Imagen */}
         <div className="rhode-image-content">
-          <img src={displayImage} alt="Product detail" />
+          {displayImage && <img src={displayImage} alt={titulo} />}
         </div>
       </div>
     </section>
