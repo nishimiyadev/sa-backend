@@ -4,8 +4,8 @@ import {
   Routes,
   Route,
   Navigate,
-  Link,
 } from "react-router-dom";
+
 //hook
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
@@ -15,19 +15,23 @@ import { signOut } from "firebase/auth";
 
 // 📄 Páginas
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Dashboard from "./pages/Dashboard";
-import ProductDetail from "./pages/ProductDetail";
-import MyOrders from "./pages/MisOrdenes";
-import ClearanceSale from "./pages/ClearanceSale"; // El componente que creamos arriba
-import CategoriaPage from "./pages/CategoriaPage";
-import Shopall from "./pages/Shopall";
-// 🧩 Componentes
-import Navbar from "./components/Navbar";
-import Sidebar from "./components/Sidebar";
-import Cart from "./components/Cart";
+import Login from "./modules/auth/pages/Login";
+import Register from "./modules/auth/pages/Register";
+import Dashboard from "./modules/admin/pages/Dashboard";
+import ProductDetail from "./modules/products/pages/ProductDetail";
+import MyOrders from "./modules/orders/pages/MisOrdenes";
+import ClearanceSale from "./modules/products/pages/ClearanceSale"; // El componente que creamos arriba
 
+import Shopall from "./modules/products/pages/Shopall";
+import Pack from "./modules/products/pages/pack";
+import InfoPage from "@/modules/core/componentes/InfoPage";
+import Account from "./modules/auth/pages/Account";
+import ComingSoon from "./pages/ComingSoon"; //thisss
+// 🧩 Componentes
+import Navbar from "./modules/core/componentes/Navbar";
+import Sidebar from "./modules/core/componentes/Sidebar";
+import Cart from "./modules/cart/components/Cart";
+import NewsletterModal from "./components/NewsletterModal";
 import "./App.css";
 // 🔹 Componente de carga mientras Firebase responde
 function Loading() {
@@ -35,8 +39,11 @@ function Loading() {
 }
 
 function App() {
+  // 🚀 AVISO TEMPORAL DE "PRÓXIMAMENTE"
+  const MOSTRAR_PRONTAMENTE = false;
+
   // ==============================
-  //  ESTADOS GLOBALES
+  //  E<STADOS GLOBALES
   // ==============================
 
   //los estados principales de la app aquí
@@ -142,15 +149,23 @@ function App() {
     );
   };
   const totalItems = cart.reduce((sum, item) => sum + item.cantidad, 0);
-  // 🔄 Mientras valida sesión
+  // ==============================
+  // 2. RETORNOS CONDICIONALES (DESPUÉS DE DECLARAR LOS HOOKS)
+  // ==============================
+
+  // A) Si la bandera de Próximamente está activada, muestra la pantalla especial
+  if (MOSTRAR_PRONTAMENTE) {
+    return <ComingSoon />;
+  }
+
+  // B) Pantalla de carga mientras valida sesión con Firebase
   if (loading) return <Loading />;
-  // ==============================
-  // 🏗 LAYOUT PRINCIPAL (CORREGIDO)
-  // ==============================
 
   return (
     <Router>
       <div className="app-layout">
+        {/*  Modal flotante de suscripción/oferta */}
+        <NewsletterModal />
         {/* 1. SIDEBAR: Se queda fijo a la izquierda */}
         <Sidebar
           user={user}
@@ -165,6 +180,7 @@ function App() {
           <Navbar
             cartCount={totalItems}
             user={user}
+            role={role} /* newww */
             handleLogout={handleLogout}
             setIsSidebarOpen={setIsSidebarOpen}
           />
@@ -176,12 +192,18 @@ function App() {
                 path="/producto/:id"
                 element={<ProductDetail addToCart={addToCart} />}
               />
-              {/* El 'path' es lo que el usuario escribe en el navegador (ej: www.tuweb.com/sale) */}
+              {/* El 'path' es lo que el usuario escribe en el navegador (ej: www.tuweb.com/sale)
+               el clearancesale es el nombre de la page */}
               <Route path="/sale" element={<ClearanceSale />} />
               <Route path="/shop-all" element={<Shopall />} />
+              <Route path="/packs" element={<Pack addToCart={addToCart} />} />
               <Route
                 path="/categoria/:slug"
-                element={<CategoriaPage addToCart={addToCart} />}
+                element={<Pack addToCart={addToCart} />}
+              />
+              <Route
+                path="/packs/:categoria"
+                element={<Pack addToCart={addToCart} />}
               />
               <Route
                 path="/cart"
@@ -208,6 +230,16 @@ function App() {
                 element={user ? <MyOrders /> : <Navigate to="/login" />}
               />
               <Route
+                path="/cuenta"
+                element={
+                  user && role !== "admin" ? (
+                    <Account />
+                  ) : (
+                    <Navigate to="/login" />
+                  )
+                }
+              />
+              <Route
                 path="/dashboard"
                 element={
                   user && role === "admin" ? (
@@ -218,6 +250,18 @@ function App() {
                 }
               />
               <Route path="*" element={<Navigate to="/" />} />
+              <Route path="/info/:slug" element={<InfoPage />} />
+
+              <Route
+                path="/checkout"
+                element={
+                  <Checkout
+                    cartItems={cart}
+                    onAddUpsell={addToCart}
+                    onClearCart={clearCart}
+                  />
+                }
+              />
             </Routes>
           </main>
         </div>

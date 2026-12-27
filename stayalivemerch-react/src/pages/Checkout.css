@@ -1,0 +1,402 @@
+.rhode-checkout-wrapper {
+  display: flex;
+  min-height: 100vh;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, sans-serif;
+  color: #333333;
+}
+
+/* Columna Izquierda */
+.rhode-checkout-left {
+  flex: 1.15;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: flex-end;
+  padding: 48px 56px;
+  border-right: 1px solid #e6e4df;
+}
+
+.rhode-left-inner {
+  width: 100%;
+  max-width: 540px;
+}
+
+.rhode-checkout-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.rhode-logo {
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: #6b6862;
+  text-decoration: none;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+.rhode-breadcrumbs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #8c8984;
+}
+
+.rhode-breadcrumbs a,
+.rhode-breadcrumbs button {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.82rem;
+  color: #8c8984;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rhode-breadcrumbs button.active {
+  color: #222222;
+  font-weight: 600;
+}
+
+.rhode-section-block {
+  margin-bottom: 28px;
+}
+
+.rhode-section-block h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #2d2c2a;
+  margin-bottom: 14px;
+}
+
+.rhode-input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #dcdad5;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  color: #222;
+  background: #fff;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.rhode-input:focus {
+  outline: none;
+  border-color: #6e6b65;
+}
+
+.rhode-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.rhode-input-row.three-cols {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.rhode-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #555;
+  cursor: pointer;
+}
+
+/* Tarjeta resumen pasos 2 y 3 */
+.rhode-summary-card {
+  border: 1px solid #dcdad5;
+  border-radius: 8px;
+  padding: 4px 16px;
+  margin-bottom: 28px;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 0.86rem;
+  border-bottom: 1px solid #eceae5;
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+.summary-row .label {
+  color: #777;
+  width: 75px;
+}
+
+.summary-row .value {
+  flex: 1;
+  color: #222;
+}
+
+.summary-row button {
+  background: none;
+  border: none;
+  color: #6e6b65;
+  text-decoration: underline;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Métodos de envío */
+.rhode-radio-group {
+  border: 1px solid #dcdad5;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.rhode-radio-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #dcdad5;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.rhode-radio-option:last-child {
+  border-bottom: none;
+}
+
+.rhode-radio-option.selected {
+  background-color: #f8f7f4;
+}
+
+.radio-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Botones principales */
+.rhode-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.rhode-back-link {
+  background: none;
+  border: none;
+  color: #6e6b65;
+  font-size: 0.88rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.rhode-btn-primary {
+  background-color: #6e6b65;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 16px 26px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.rhode-btn-primary:hover {
+  background-color: #54514c;
+}
+
+/* Columna Derecha (Fondo arena estilo Rhode) */
+.rhode-checkout-right {
+  flex: 0.85;
+  background-color: #f5f4f0;
+  padding: 48px 44px;
+}
+
+.rhode-right-inner {
+  max-width: 420px;
+}
+
+.rhode-item-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.rhode-item-thumb {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  background: #ffffff;
+  border: 1px solid #e2e0da;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rhode-item-thumb img {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+}
+
+.rhode-item-qty {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #6e6b65;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rhode-item-info {
+  flex: 1;
+}
+
+.rhode-item-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin: 0 0 3px 0;
+}
+
+.rhode-item-variant {
+  font-size: 0.78rem;
+  color: #777;
+}
+
+.rhode-item-price {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Cupón */
+.rhode-discount-form {
+  display: flex;
+  gap: 10px;
+  margin: 22px 0 8px 0;
+}
+
+.rhode-discount-form .rhode-input {
+  margin-bottom: 0;
+}
+
+.rhode-btn-apply {
+  background-color: #e6e4de;
+  color: #555;
+  border: 1px solid #d5d2ca;
+  border-radius: 8px;
+  padding: 0 18px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Totales */
+.rhode-totals-block {
+  border-top: 1px solid #e2e0da;
+  padding-top: 18px;
+  margin-top: 18px;
+}
+
+.total-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  color: #444;
+}
+
+.total-line.grand-total {
+  border-top: 1px solid #e2e0da;
+  padding-top: 16px;
+  margin-top: 14px;
+  font-size: 1.15rem;
+  align-items: baseline;
+}
+
+.total-line.grand-total small {
+  font-size: 0.75rem;
+  color: #777;
+  margin-right: 4px;
+}
+
+/* Just one more thing */
+.rhode-upsell-section {
+  margin-top: 32px;
+}
+
+.rhode-upsell-section h3 {
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 14px;
+}
+
+.rhode-upsell-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #e4e2dc;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.rhode-upsell-card img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.upsell-details {
+  flex: 1;
+}
+
+.upsell-details p {
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin: 0 0 2px 0;
+}
+
+.upsell-details span {
+  font-size: 0.82rem;
+  color: #666;
+}
+
+.rhode-btn-add {
+  background: #f5f4f0;
+  border: 1px solid #dcdad4;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+/* Responsive móvil */
+@media (max-width: 900px) {
+  .rhode-checkout-wrapper {
+    flex-direction: column-reverse;
+  }
+  .rhode-checkout-left,
+  .rhode-checkout-right {
+    padding: 28px 20px;
+  }
+}

@@ -1,0 +1,221 @@
+.product-card-aesthetic {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  height: 480px;
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.product-card-aesthetic:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+}
+
+/* Imagen de fondo abarcando el 100% */
+.card-bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* Overlay en degradado para resaltar texto blanco */
+.card-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.2) 0%,
+    rgba(0, 0, 0, 0.05) 40%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+  z-index: 2;
+}
+
+/* Badges estilo 'pills' transparentes */
+.card-top-badges {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.badge {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+
+.badge-soldout {
+  background: rgba(229, 62, 62, 0.8);
+}
+
+/* Capa transparente para hacer click e ir al detalle */
+.card-clickable-area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70%;
+  z-index: 3;
+}
+
+/* Contenido inferior que se desplazará */
+.card-bottom-content {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: #ffffff;
+
+  /* Estado inicial: desplazado hacia abajo */
+  transform: translateY(50px);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Al hacer hover en la tarjeta, todo el bloque (título, precio y botón) sube a su posición original */
+.product-card-aesthetic:hover .card-bottom-content {
+  transform: translateY(0);
+}
+
+/* Botón oculto por defecto */
+.btn-add-aesthetic {
+  margin-top: 0.4rem;
+  width: 100%;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  padding: 0.85rem;
+  border-radius: 25px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+  /* Transición de opacidad para el botón */
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    background 0.2s ease;
+}
+
+/* Al hacer hover en la tarjeta, el botón se hace visible debajo del título */
+.product-card-aesthetic:hover .btn-add-aesthetic {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Interacción directo sobre el botón */
+.btn-add-aesthetic:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+
+.btn-add-aesthetic:disabled {
+  background: rgba(208, 189, 199, 0.4);
+  color: rgba(236, 3, 3, 0.5);
+  cursor: not-allowed;
+}
+
+.card-header-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.product-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0;
+  color: #ffffff;
+  line-height: 1.2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.product-price {
+  background: rgba(255, 126, 201, 0.6);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 4px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.product-description-short {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 1. Botón oculto por defecto */
+.btn-add-aesthetic {
+  margin-top: 0.4rem;
+  width: 100%;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  padding: 0.85rem;
+  border-radius: 25px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+  /* Transición y estado inicial invisible */
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    background 0.2s ease;
+  pointer-events: none; /* Evita clics accidentales mientras está oculto */
+}
+
+/* 2. Mostrar el botón únicamente cuando se pasa el cursor sobre la tarjeta */
+.product-card-aesthetic:hover .btn-add-aesthetic {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto; /* Habilita interacción al ser visible */
+}
+
+/* Estados al pasar el mouse directo sobre el botón o si está desactivado */
+.btn-add-aesthetic:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+
+.btn-add-aesthetic:disabled {
+  background: rgba(255, 255, 255, 0.4);
+  color: rgba(0, 0, 0, 0.5);
+  cursor: not-allowed;
+}

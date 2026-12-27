@@ -2,7 +2,7 @@ import admin from "firebase-admin";
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import { MercadoPagoConfig, Preference } from "mercadopago";
+import { MercadoPagoConfig, Preference, Payment } from "mercadopago";
 
 dotenv.config();
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -97,6 +97,82 @@ app.post("/create-preference", async (req, res) => {
   } catch (error) {
     console.error("Error creando preferencia:", error);
     res.status(500).json({ error: "Error creando preferencia" });
+  }
+});
+
+app.post("/process_payment", async (req, res) => {
+  try {
+    const { formData, orderDetails } = req.body;
+
+    // 1. Calcular el total de forma segura en el servidor
+    const subtotal = orderDetails.items.reduce(
+      (acc, item) => acc + Number(item.unit_price) * Number(item.quantity),
+      0,
+    );
+    const shippingCost = Number(orderDetails.shippingCost || 0);
+    const discountAmount = Number(orderDetails.discountAmount || 0);
+    const finalAmount = Number(
+      (subtotal + shippingCost - discountAmount).toFixed(2),
+    );
+
+    // 2. Crear el pago en Mercado Pago con el Payment Brick
+    const payment = new Payment(client);
+    const paymentResponse = await payment.create({
+      body: {
+        transaction_amount: finalAmount,
+        token: formData.token,
+        description: `Pedido StayAlive (${orderDetails.items.length} productos)`,
+        installments: Number(formData.installments || 1),
+        payment_method_id: formData.payment_method_id,
+        issuer_id: formData.issuer_id,
+        payer: {
+          email: formData.payer?.email || orderDetails.customer.email,
+          identification: formData.payer?.identification,
+        },
+        notification_url: "https://sa-backend-ebo7.onrender.com/webhook",
+        metadata: {
+          customer_name: `${orderDetails.customer.firstName} ${orderDetails.customer.lastName}`,
+          phone: orderDetails.customer.phone,
+          address: orderDetails.customer.address,
+          district: orderDetails.customer.district,
+          city: orderDetails.customer.city,
+        },
+      },
+    });
+
+    // 3. Guardar la orden en tu colección "ordenes" de Firestore
+    const orderRef = await db.collection("ordenes").add({
+      paymentId: paymentResponse.id,
+      estadoPago:
+        paymentResponse.status === "approved"
+          ? "pagado"
+          : paymentResponse.status,
+      estado:
+        paymentResponse.status === "approved" ? "confirmado" : "pendiente",
+      cliente: orderDetails.customer,
+      items: orderDetails.items,
+      subtotal,
+      shippingCost,
+      discountAmount,
+      total: finalAmount,
+      metodoEnvio: orderDetails.shippingMethod,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    // 4. Responder al frontend
+    res.status(200).json({
+      id: paymentResponse.id,
+      orderId: orderRef.id,
+      status: paymentResponse.status,
+      status_detail: paymentResponse.status_detail,
+      point_of_interaction: paymentResponse.point_of_interaction,
+    });
+  } catch (error) {
+    console.error("Error procesando pago Brick:", error);
+    res.status(500).json({
+      error: "No se pudo procesar el pago",
+      details: error.message,
+    });
   }
 });
 

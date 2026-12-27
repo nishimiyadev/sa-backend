@@ -1,0 +1,253 @@
+/* ==========================================================================
+   LISTA DE PREGUNTAS CON ALTURA FIJA Y EFECTO NIEBLA (FADE)
+   ========================================================================== */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  /* 1. Limitamos la altura para que entren 3 completas y la 4ta se corte */
+  max-height: 380px;
+  overflow-y: auto; /* Permite deslizar hacia abajo */
+  padding-right: 8px; /* Espacio para que el scrollbar no pegue a las cajas */
+  padding-bottom: 40px; /* Espacio extra abajo para el deslizamiento */
+
+  /* 2. Ocultamos la barra de scroll clásica para mantener el diseño limpio */
+  scrollbar-width: none; /* Firefox */
+}
+
+.faq-list::-webkit-scrollbar {
+  display: none; /* Chrome, Safari y Edge */
+}
+
+/* 3. El truco de la niebla/desvanecimiento usando una máscara CSS */
+@media (min-width: 901px) {
+  .faq-list {
+    background-color: transparent;
+    /* Crea un degradado que va desde sólido (arriba) hasta transparente (abajo) */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 70%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 1) 70%,
+      rgba(0, 0, 0, 0) 100%
+    );
+  }
+}
+
+/* Modificación sutil en el contenedor del ítem para que no se rompa al scrolear */
+.faq-item {
+  background-color: #f5f5f7;
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  border-radius: 24px;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0; /* Evita que las cajas se aplasten por el scroll */
+  transition:
+    background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s ease,
+    box-shadow 0.4s ease;
+}
+/* Contenedor general espaciado */
+.faq-section {
+  width: 100%;
+  padding: 80px 20px;
+  background-color: #fcfcfc; /* Fondo general ultra-claro limpio */
+  display: flex;
+  justify-content: center;
+}
+
+/* Grilla de 2 columnas tal cual la imagen de referencia */
+.faq-grid-container {
+  max-width: 1200px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 60px;
+  align-items: start;
+}
+
+/* ==========================================================================
+   LADO IZQUIERDO: HEADER
+   ========================================================================== */
+.faq-header {
+  position: sticky;
+  top: 40px; /* Se queda fijo si la lista es muy larga */
+}
+
+.faq-badge {
+  background-color: #ffeef4; /* Rosa súper claro */
+  color: #ff5e99; /* Tu rosa principal */
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+
+.faq-header h2 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  color: #1c1c1c;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin: 0 0 20px 0;
+}
+
+.faq-header .text-highlight {
+  color: #ff5e99; /* El toque rosa en el título */
+}
+
+.faq-header p {
+  color: #707070;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 400px;
+  margin: 0;
+}
+
+/* ==========================================================================
+   LADO DERECHO: ITEMS DE PREGUNTAS (Estilo Bento Box)
+   ========================================================================== */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* Separación entre bloques */
+}
+
+.faq-item {
+  background-color: #f5f5f7; /* Fondo grisáceo limpio inicial */
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  border-radius: 24px; /* Esquinas muy suaves tipo Apple/iPhone */
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s ease,
+    box-shadow 0.4s ease;
+}
+
+/* Hover sutil sobre la caja */
+.faq-item:hover {
+  background-color: #f0f0f3;
+  transform: translateY(-2px);
+}
+
+/* Fila de la pregunta */
+.faq-question-block {
+  padding: 24px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.faq-question-block h3 {
+  font-size: 1.15rem;
+  color: #1c1c1c;
+  font-weight: 700;
+  margin: 0;
+  transition: color 0.3s ease;
+}
+
+/* Botón circular interactivo del icono */
+.faq-toggle-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #e5e5ea; /* Gris del círculo por defecto */
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1c1c1c;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    transform 0.4s ease;
+}
+
+.faq-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+  transform: rotate(0deg);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ==========================================================================
+   ESTADO ABIERTO (Cuando se hace clic)
+   ========================================================================== */
+.faq-item.open {
+  background-color: #ffffff; /* Pasa a blanco brillante */
+  box-shadow: 0 10px 30px rgba(255, 94, 153, 0.06); /* Sombra rosa muy difuminada */
+  border: 1px solid rgba(255, 94, 153, 0.15); /* Borde rosa sutil */
+}
+
+.faq-item.open .faq-question-block h3 {
+  color: #ff5e99; /* El texto se vuelve rosa al abrirse */
+}
+
+.faq-item.open .faq-toggle-btn {
+  background-color: #ff5e99; /* El círculo cambia a rosa */
+  color: #ffffff; /* Flecha blanca */
+}
+
+.faq-item.open .faq-toggle-btn svg {
+  transform: rotate(-180deg); /* Gira suavemente hacia arriba */
+}
+
+/* ==========================================================================
+   ANIMACIÓN DE DESLIZAMIENTO CON ALTURA DINÁMICA
+   ========================================================================== */
+.faq-answer-wrapper {
+  display: grid;
+  grid-template-rows: 0fr; /* Oculto por defecto usando CSS Grid tracks */
+  transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.faq-item.open .faq-answer-wrapper {
+  grid-template-rows: 1fr; /* Abre dinámicamente según el tamaño del texto */
+}
+
+.faq-answer-content {
+  overflow: hidden;
+}
+
+.faq-answer-content p {
+  padding: 0 30px 28px 30px; /* Padding interno para que no altere la animación */
+  margin: 0;
+  color: #555555;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (Celulares)
+   ========================================================================== */
+@media (max-width: 900px) {
+  .faq-grid-container {
+    grid-template-columns: 1fr; /* Una sola columna en dispositivos móviles */
+    gap: 40px;
+  }
+
+  .faq-header {
+    position: relative;
+    top: 0;
+  }
+
+  .faq-question-block {
+    padding: 20px 24px;
+  }
+
+  .faq-answer-content p {
+    padding: 0 24px 24px 24px;
+  }
+}

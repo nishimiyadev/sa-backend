@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import "./CollectionList.css";
 
 export default function CollectionList({ collections }) {
-  if (!collections || collections.length < 5) return null;
+  if (!collections || collections.length === 0) return null;
 
   // Asignamos nombres de clase específicos según tu diagrama verde
   const gridPositions = [
@@ -18,9 +18,9 @@ export default function CollectionList({ collections }) {
       <div className="collections-grid-layout">
         {collections.slice(0, 5).map((col, index) => (
           <Link
-            key={col.slug}
+            key={col.id || col.slug || index}
             to={`/categoria/${col.slug}`}
-            className={`collection-card ${gridPositions[index]}`}
+            className={`collection-card ${gridPositions[index] || ""}`}
           >
             <img src={col.imagen} alt={col.nombre} />
             <div className="overlay-content">
