@@ -3,8 +3,6 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { MercadoPagoConfig, Preference, Payment } from "mercadopago";
-
-
 import { sendOrderConfirmation } from "./services/emailService.js";
 
 dotenv.config();
@@ -22,12 +20,38 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+const STAYALIVE_BRAND = {
+  name: "StayAlive",
+  fromEmail: "onboarding@resend.dev", // o tu correo en dominio verificado de Resend
+  supportEmail: "tu-correo-real@gmail.com",
+  orderBaseUrl: "https://stayalivemerch.web.app/orden",
+  currency: "PEN",
+  currencySymbol: "S/",
+  prepTimeText: "Preparación de 2 a 4 días hábiles",
+  bannerUrl: "", // o URL HTTPS pública
+  socialHandle: "@stayalive.pe",
+  colors: {
+    background: "#ffffff",
+    surface: "#f5f5f5",
+    text: "#222222",
+    muted: "#777777",
+    border: "#e5e5e5",
+    buttonBg: "#f3f3f3",
+    buttonBorder: "#d4d4d4",
+  },
+};
 
-
-// 🔹 Nueva configuración correcta
 const client = new MercadoPagoConfig({
   accessToken: process.env.MP_ACCESS_TOKEN,
 });
+
+function formatOrderDate() {
+  return new Date().toLocaleDateString("es-PE", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 app.post("/create-preference", async (req, res) => {
   try {
@@ -85,9 +109,7 @@ app.post("/create-preference", async (req, res) => {
       body: {
         items: mpItems,
         external_reference: orderId,
-        metadata: {
-          orderId: orderId,
-        },
+        metadata: { orderId },
         back_urls: {
           success: "https://stayalivemerch.web.app/success",
           failure: "https://stayalivemerch.web.app/failure",
@@ -108,8 +130,8 @@ app.post("/create-preference", async (req, res) => {
 app.post("/process_payment", async (req, res) => {
   try {
     const { formData, orderDetails } = req.body;
+    const customerEmail = formData.payer?.email || orderDetails.customer.email;
 
-    // 1. Calcular el total de forma segura en el servidor
     const subtotal = orderDetails.items.reduce(
       (acc, item) => acc + Number(item.unit_price) * Number(item.quantity),
       0,
@@ -120,7 +142,26 @@ app.post("/process_payment", async (req, res) => {
       (subtotal + shippingCost - discountAmount).toFixed(2),
     );
 
-    // 2. Crear el pago en Mercado Pago con el Payment Brick
+    // 1. Crear orden primero para tener su ID
+    const orderRef = await db.collection("ordenes").add({
+      paymentId: null,
+      estadoPago: "pendiente",
+      estado: "pendiente",
+      cliente: {
+        ...orderDetails.customer,
+        email: customerEmail,
+      },
+      items: orderDetails.items,
+      subtotal,
+      shippingCost,
+      discountAmount,
+      total: finalAmount,
+      metodoEnvio: orderDetails.shippingMethod,
+      confirmationEmailSentAt: null,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    // 2. Crear pago en Mercado Pago vinculando orderRef.id
     const payment = new Payment(client);
     const paymentResponse = await payment.create({
       body: {
@@ -131,11 +172,13 @@ app.post("/process_payment", async (req, res) => {
         payment_method_id: formData.payment_method_id,
         issuer_id: formData.issuer_id,
         payer: {
-          email: formData.payer?.email || orderDetails.customer.email,
+          email: customerEmail,
           identification: formData.payer?.identification,
         },
+        external_reference: orderRef.id,
         notification_url: "https://sa-backend-ebo7.onrender.com/webhook",
         metadata: {
+          orderId: orderRef.id,
           customer_name: `${orderDetails.customer.firstName} ${orderDetails.customer.lastName}`,
           phone: orderDetails.customer.phone,
           address: orderDetails.customer.address,
@@ -145,37 +188,22 @@ app.post("/process_payment", async (req, res) => {
       },
     });
 
-    // 3. Guardar la orden en tu colección "ordenes" de Firestore
-    const orderRef = await db.collection("ordenes").add({
+    const isApproved = paymentResponse.status === "approved";
+
+    await orderRef.update({
       paymentId: paymentResponse.id,
-      estadoPago:
-        paymentResponse.status === "approved"
-          ? "pagado"
-          : paymentResponse.status,
-      estado:
-        paymentResponse.status === "approved" ? "confirmado" : "pendiente",
-      cliente: orderDetails.customer,
-      items: orderDetails.items,
-      subtotal,
-      shippingCost,
-      discountAmount,
-      total: finalAmount,
-      metodoEnvio: orderDetails.shippingMethod,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      estadoPago: isApproved ? "pagado" : paymentResponse.status,
+      estado: isApproved ? "confirmado" : "pendiente",
     });
 
-        // 3.5. Enviar correo de confirmación con Resend si el pago fue aprobado
-    if (paymentResponse.status === "approved") {
+    if (isApproved) {
       try {
         await sendOrderConfirmation({
-          to: orderDetails.customer.email,
+          to: customerEmail,
+          brand: STAYALIVE_BRAND,
           order: {
             id: orderRef.id,
-            date: new Date().toLocaleDateString("es-PE", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            }),
+            date: formatOrderDate(),
             items: orderDetails.items,
             subtotal,
             shipping: shippingCost,
@@ -188,12 +216,10 @@ app.post("/process_payment", async (req, res) => {
           confirmationEmailSentAt: admin.firestore.FieldValue.serverTimestamp(),
         });
       } catch (emailError) {
-        console.error("Error enviando correo:", emailError);
+        console.error("Error enviando correo en /process_payment:", emailError);
       }
     }
 
-
-    // 4. Responder al frontend
     res.status(200).json({
       id: paymentResponse.id,
       orderId: orderRef.id,
@@ -215,12 +241,10 @@ app.post("/webhook", async (req, res) => {
     console.log("Webhook recibido:", req.body);
 
     const paymentId = req.body?.data?.id || req.query?.id;
-
     if (!paymentId) {
       return res.sendStatus(200);
     }
 
-    // Consultar el pago en Mercado Pago
     const payment = await fetch(
       `https://api.mercadopago.com/v1/payments/${paymentId}`,
       {
@@ -231,18 +255,58 @@ app.post("/webhook", async (req, res) => {
     );
 
     const paymentData = await payment.json();
+    console.log(
+      "MP payment:",
+      paymentData.id,
+      paymentData.status,
+      paymentData.status_detail,
+    );
 
     if (paymentData.status === "approved") {
       const orderId =
         paymentData.external_reference || paymentData.metadata?.orderId;
 
       if (orderId) {
-        await db.collection("ordenes").doc(orderId).update({
-          estadoPago: "pagado",
-          estado: "confirmado",
-        });
+        const orderRef = db.collection("ordenes").doc(orderId);
+        const snap = await orderRef.get();
 
-        console.log("Orden actualizada a pagado:", orderId);
+        if (snap.exists) {
+          const orderData = snap.data();
+
+          await orderRef.update({
+            paymentId: paymentData.id,
+            estadoPago: "pagado",
+            estado: "confirmado",
+          });
+
+          const toEmail =
+            orderData.cliente?.email || paymentData.payer?.email;
+
+          if (toEmail && !orderData.confirmationEmailSentAt) {
+            try {
+              await sendOrderConfirmation({
+                to: toEmail,
+                brand: STAYALIVE_BRAND,
+                order: {
+                  id: orderRef.id,
+                  date: formatOrderDate(),
+                  items: orderData.items || [],
+                  subtotal: orderData.subtotal ?? 0,
+                  shipping: orderData.shippingCost ?? 0,
+                  total: orderData.total ?? 0,
+                },
+                idempotencyKey: `order-confirmation-${orderRef.id}`,
+              });
+
+              await orderRef.update({
+                confirmationEmailSentAt:
+                  admin.firestore.FieldValue.serverTimestamp(),
+              });
+            } catch (emailError) {
+              console.error("Error enviando correo en /webhook:", emailError);
+            }
+          }
+        }
       }
     }
 

@@ -1,7 +1,7 @@
 export const brandConfig = {
   name: "stayalive",
   fromEmail: "onboarding@resend.dev", // Luego cambias por pedidos@tudominio.com
-  supportEmail: "tu-correo@gmail.com", // Donde te llegarán las respuestas
+  supportEmail: "solangezarh@gmail.com", // Donde te llegarán las respuestas
   currency: "PEN",
   currencySymbol: "S/",
   bannerUrl: "https://tu-dominio.com/banner-stayalive.jpg",
