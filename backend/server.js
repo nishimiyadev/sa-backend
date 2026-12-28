@@ -23,7 +23,7 @@ app.use(express.json());
 const STAYALIVE_BRAND = {
   name: "StayAlive",
   fromEmail: "onboarding@resend.dev", // o tu correo en dominio verificado de Resend
-  supportEmail: "tu-correo-real@gmail.com",
+  supportEmail: "solangezarh@gmail.com",
   orderBaseUrl: "https://stayalivemerch.web.app/orden",
   currency: "PEN",
   currencySymbol: "S/",
