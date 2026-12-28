@@ -5,17 +5,22 @@
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "tsx server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@react-email/components": "^1.0.12",
+    "@react-email/render": "^2.3.2",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "firebase-admin": "^13.7.0",
-    "mercadopago": "^2.13.0"
+    "mercadopago": "^2.13.0",
+    "react": "^19.3.1",
+    "resend": "^6.51.2",
+    "tsx": "^4.23.16"
   }
 }

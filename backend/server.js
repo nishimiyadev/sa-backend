@@ -4,6 +4,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { MercadoPagoConfig, Preference, Payment } from "mercadopago";
 
+
+import { sendOrderConfirmation } from "./services/emailService.js";
+
 dotenv.config();
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 
@@ -18,6 +21,8 @@ const db = admin.firestore();
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+
 
 // 🔹 Nueva configuración correcta
 const client = new MercadoPagoConfig({
@@ -158,6 +163,35 @@ app.post("/process_payment", async (req, res) => {
       metodoEnvio: orderDetails.shippingMethod,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
+
+        // 3.5. Enviar correo de confirmación con Resend si el pago fue aprobado
+    if (paymentResponse.status === "approved") {
+      try {
+        await sendOrderConfirmation({
+          to: orderDetails.customer.email,
+          order: {
+            id: orderRef.id,
+            date: new Date().toLocaleDateString("es-PE", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            }),
+            items: orderDetails.items,
+            subtotal,
+            shipping: shippingCost,
+            total: finalAmount,
+          },
+          idempotencyKey: `order-confirmation-${orderRef.id}`,
+        });
+
+        await orderRef.update({
+          confirmationEmailSentAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      } catch (emailError) {
+        console.error("Error enviando correo:", emailError);
+      }
+    }
+
 
     // 4. Responder al frontend
     res.status(200).json({
