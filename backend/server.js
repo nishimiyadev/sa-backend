@@ -4,7 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { MercadoPagoConfig, Preference, Payment } from "mercadopago";
 import { sendOrderConfirmation } from "./services/emailService.js";
-
+import crypto from "crypto";
 dotenv.config();
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 
@@ -130,8 +130,8 @@ app.post("/create-preference", async (req, res) => {
 app.post("/process_payment", async (req, res) => {
   try {
     const { formData, orderDetails } = req.body;
-    const customerEmail = formData.payer?.email || orderDetails.customer.email;
-
+    const customerEmail = orderDetails.customer.email;
+const mpPayerEmail = "test_user_999@testuser.com";
     const subtotal = orderDetails.items.reduce(
       (acc, item) => acc + Number(item.unit_price) * Number(item.quantity),
       0,
@@ -142,7 +142,7 @@ app.post("/process_payment", async (req, res) => {
       (subtotal + shippingCost - discountAmount).toFixed(2),
     );
 
-    // 1. Crear orden primero para tener su ID
+    // 1. Crear orden en fb  primero para tener su ID
     const orderRef = await db.collection("ordenes").add({
       paymentId: null,
       estadoPago: "pendiente",
@@ -172,9 +172,12 @@ app.post("/process_payment", async (req, res) => {
         payment_method_id: formData.payment_method_id,
         issuer_id: formData.issuer_id,
         payer: {
-          email: customerEmail,
+          email: mpPayerEmail,
           identification: formData.payer?.identification,
         },
+          requestOptions: {
+    idempotencyKey: crypto.randomUUID(),
+  },
         external_reference: orderRef.id,
         notification_url: "https://sa-backend-ebo7.onrender.com/webhook",
         metadata: {
