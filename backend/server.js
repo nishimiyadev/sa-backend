@@ -175,9 +175,7 @@ const mpPayerEmail = "test_user_999@testuser.com";
           email: mpPayerEmail,
           identification: formData.payer?.identification,
         },
-          requestOptions: {
-    idempotencyKey: crypto.randomUUID(),
-  },
+  
         external_reference: orderRef.id,
         notification_url: "https://sa-backend-ebo7.onrender.com/webhook",
         metadata: {
@@ -189,6 +187,7 @@ const mpPayerEmail = "test_user_999@testuser.com";
           city: orderDetails.customer.city,
         },
       },
+
     });
 
     const isApproved = paymentResponse.status === "approved";
