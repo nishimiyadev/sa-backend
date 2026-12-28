@@ -131,7 +131,8 @@ app.post("/process_payment", async (req, res) => {
   try {
     const { formData, orderDetails } = req.body;
     const customerEmail = orderDetails.customer.email;
-const mpPayerEmail = "test_user_8113655879725185572@testuser.com";
+const mpPayerEmail = "test_user_3878669675236600625@testuser.com";
+
     const subtotal = orderDetails.items.reduce(
       (acc, item) => acc + Number(item.unit_price) * Number(item.quantity),
       0,
