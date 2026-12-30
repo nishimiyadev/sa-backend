@@ -5,7 +5,9 @@ import dotenv from "dotenv";
 import { MercadoPagoConfig, Preference, Payment } from "mercadopago";
 import { sendOrderConfirmation } from "./services/emailService.js";
 import crypto from "crypto";
+
 dotenv.config();
+
 const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 
 if (!admin.apps.length) {
@@ -22,13 +24,13 @@ app.use(express.json());
 
 const STAYALIVE_BRAND = {
   name: "StayAlive",
-  fromEmail: "onboarding@resend.dev", // o tu correo en dominio verificado de Resend
+  fromEmail: "onboarding@resend.dev",
   supportEmail: "solangezarh@gmail.com",
   orderBaseUrl: "https://stayalivemerch.web.app/orden",
   currency: "PEN",
   currencySymbol: "S/",
   prepTimeText: "Preparación de 2 a 4 días hábiles",
-  bannerUrl: "", // o URL HTTPS pública
+  bannerUrl: "",
   socialHandle: "@stayalive.pe",
   colors: {
     background: "#ffffff",
@@ -41,8 +43,25 @@ const STAYALIVE_BRAND = {
   },
 };
 
+const mpToken = (process.env.MP_ACCESS_TOKEN || "").trim();
+
+function maskToken(token) {
+  if (!token) return "MISSING";
+  return `${token.slice(0, 12)}...${token.slice(-6)} (len=${token.length})`;
+}
+
+console.log("[BOOT] MP_ACCESS_TOKEN:", maskToken(mpToken));
+console.log(
+  "[BOOT] FIREBASE_SERVICE_ACCOUNT present:",
+  Boolean(process.env.FIREBASE_SERVICE_ACCOUNT),
+);
+console.log(
+  "[BOOT] RESEND_API_KEY present:",
+  Boolean(process.env.RESEND_API_KEY),
+);
+
 const client = new MercadoPagoConfig({
-  accessToken: process.env.MP_ACCESS_TOKEN,
+  accessToken: mpToken,
 });
 
 function formatOrderDate() {
@@ -53,9 +72,26 @@ function formatOrderDate() {
   });
 }
 
+function serializeMpError(error) {
+  return {
+    name: error?.name,
+    message: error?.message,
+    status: error?.status ?? error?.statusCode ?? null,
+    code: error?.code ?? null,
+    error: error?.error ?? null,
+    cause: error?.cause ?? null,
+    apiResponse: error?.apiResponse ?? error?.response ?? null,
+    stack: error?.stack,
+  };
+}
+
 app.post("/create-preference", async (req, res) => {
+  const reqId = crypto.randomUUID().slice(0, 8);
   try {
     const { items = [], orderId, discountAmount = 0 } = req.body;
+    console.log(
+      `[PREF ${reqId}] orderId=${orderId} itemsCount=${items.length} token=${maskToken(mpToken)}`,
+    );
 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "El carrito está vacío" });
@@ -98,13 +134,13 @@ app.post("/create-preference", async (req, res) => {
     );
 
     if (invalidItem) {
+      console.warn(`[PREF ${reqId}] item inválido:`, invalidItem);
       return res
         .status(400)
         .json({ error: "Precio o cantidad inválida en los productos" });
     }
 
     const preference = new Preference(client);
-
     const response = await preference.create({
       body: {
         items: mpItems,
@@ -120,18 +156,57 @@ app.post("/create-preference", async (req, res) => {
       },
     });
 
+    console.log(`[PREF ${reqId}] OK id=${response.id}`);
     res.json({ init_point: response.sandbox_init_point });
   } catch (error) {
-    console.error("Error creando preferencia:", error);
-    res.status(500).json({ error: "Error creando preferencia" });
+    console.error(
+      `[PREF ${reqId}] ERROR:`,
+      JSON.stringify(serializeMpError(error), null, 2),
+    );
+    res.status(error?.status || 500).json({
+      error: "Error creando preferencia",
+      reqId,
+      details: error?.message,
+      cause: error?.cause ?? null,
+    });
   }
 });
 
 app.post("/process_payment", async (req, res) => {
+  const reqId = crypto.randomUUID().slice(0, 8);
+  let orderRef = null;
+
   try {
-    const { formData, orderDetails } = req.body;
-    const customerEmail = orderDetails.customer.email;
-const mpPayerEmail = "test_user_3878669675236600625@testuser.com";
+    const { formData, orderDetails } = req.body || {};
+    const customerEmail = orderDetails?.customer?.email;
+    const mpPayerEmail = "test_user_3878669675236600625@testuser.com";
+
+    console.log(`[PAY ${reqId}] inicio`, {
+      tokenUsed: maskToken(mpToken),
+      origin: req.headers.origin || null,
+      hasFormData: Boolean(formData),
+      hasOrderDetails: Boolean(orderDetails),
+      paymentMethodId: formData?.payment_method_id || null,
+      issuerId: formData?.issuer_id || null,
+      installments: formData?.installments || null,
+      tokenPrefix: formData?.token
+        ? `${String(formData.token).slice(0, 8)}...`
+        : null,
+      payerDocType: formData?.payer?.identification?.type || null,
+      payerDocLast2: formData?.payer?.identification?.number
+        ? String(formData.payer.identification.number).slice(-2)
+        : null,
+      customerEmail,
+      mpPayerEmail,
+    });
+
+    if (!formData?.token || !orderDetails?.items?.length) {
+      console.warn(`[PAY ${reqId}] payload incompleto`);
+      return res.status(400).json({
+        error: "Payload incompleto en /process_payment",
+        reqId,
+      });
+    }
 
     const subtotal = orderDetails.items.reduce(
       (acc, item) => acc + Number(item.unit_price) * Number(item.quantity),
@@ -143,8 +218,14 @@ const mpPayerEmail = "test_user_3878669675236600625@testuser.com";
       (subtotal + shippingCost - discountAmount).toFixed(2),
     );
 
-    // 1. Crear orden en fb  primero para tener su ID
-    const orderRef = await db.collection("ordenes").add({
+    console.log(`[PAY ${reqId}] montos`, {
+      subtotal,
+      shippingCost,
+      discountAmount,
+      finalAmount,
+    });
+
+    orderRef = await db.collection("ordenes").add({
       paymentId: null,
       estadoPago: "pendiente",
       estado: "pendiente",
@@ -162,33 +243,40 @@ const mpPayerEmail = "test_user_3878669675236600625@testuser.com";
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    // 2. Crear pago en Mercado Pago vinculando orderRef.id
-    const payment = new Payment(client);
-    const paymentResponse = await payment.create({
-      body: {
-        transaction_amount: finalAmount,
-        token: formData.token,
-        description: `Pedido StayAlive (${orderDetails.items.length} productos)`,
-        installments: Number(formData.installments || 1),
-        payment_method_id: formData.payment_method_id,
-        issuer_id: formData.issuer_id,
-        payer: {
-          email: mpPayerEmail,
-          identification: formData.payer?.identification,
-        },
-  
-        external_reference: orderRef.id,
-        notification_url: "https://sa-backend-ebo7.onrender.com/webhook",
-        metadata: {
-          orderId: orderRef.id,
-          customer_name: `${orderDetails.customer.firstName} ${orderDetails.customer.lastName}`,
-          phone: orderDetails.customer.phone,
-          address: orderDetails.customer.address,
-          district: orderDetails.customer.district,
-          city: orderDetails.customer.city,
-        },
-      },
+    console.log(`[PAY ${reqId}] orden Firestore creada id=${orderRef.id}`);
 
+    const paymentBody = {
+      transaction_amount: finalAmount,
+      token: formData.token,
+      description: `Pedido StayAlive (${orderDetails.items.length} productos)`,
+      installments: Number(formData.installments || 1),
+      payment_method_id: formData.payment_method_id,
+      issuer_id: formData.issuer_id,
+      payer: {
+        email: mpPayerEmail,
+        identification: formData.payer?.identification,
+      },
+      external_reference: orderRef.id,
+      notification_url: "https://sa-backend-ebo7.onrender.com/webhook",
+      metadata: {
+        orderId: orderRef.id,
+        customer_name:
+          `${orderDetails.customer?.firstName || ""} ${orderDetails.customer?.lastName || ""}`.trim(),
+        phone: orderDetails.customer?.phone,
+        address: orderDetails.customer?.address,
+        district: orderDetails.customer?.district,
+        city: orderDetails.customer?.city,
+      },
+    };
+
+    const payment = new Payment(client);
+    const paymentResponse = await payment.create({ body: paymentBody });
+
+    console.log(`[PAY ${reqId}] MP respuesta OK`, {
+      id: paymentResponse.id,
+      status: paymentResponse.status,
+      status_detail: paymentResponse.status_detail,
+      live_mode: paymentResponse.live_mode,
     });
 
     const isApproved = paymentResponse.status === "approved";
@@ -218,8 +306,12 @@ const mpPayerEmail = "test_user_3878669675236600625@testuser.com";
         await orderRef.update({
           confirmationEmailSentAt: admin.firestore.FieldValue.serverTimestamp(),
         });
+        console.log(`[PAY ${reqId}] correo enviado a ${customerEmail}`);
       } catch (emailError) {
-        console.error("Error enviando correo en /process_payment:", emailError);
+        console.error(
+          `[PAY ${reqId}] ERROR correo:`,
+          serializeMpError(emailError),
+        );
       }
     }
 
@@ -231,39 +323,77 @@ const mpPayerEmail = "test_user_3878669675236600625@testuser.com";
       point_of_interaction: paymentResponse.point_of_interaction,
     });
   } catch (error) {
-    console.error("Error procesando pago Brick:", error);
-    res.status(500).json({
+    const serialized = serializeMpError(error);
+    console.error(
+      `[PAY ${reqId}] ERROR procesando pago Brick:`,
+      JSON.stringify(serialized, null, 2),
+    );
+
+    if (orderRef) {
+      try {
+        await orderRef.update({
+          estadoPago: "error",
+          errorDiagnostico: {
+            reqId,
+            status: serialized.status,
+            message: serialized.message,
+            cause: serialized.cause,
+          },
+        });
+      } catch (fsErr) {
+        console.error(
+          `[PAY ${reqId}] ERROR actualizando orden en Firestore:`,
+          fsErr?.message,
+        );
+      }
+    }
+
+    const httpStatus =
+      Number.isInteger(serialized.status) &&
+      serialized.status >= 400 &&
+      serialized.status < 600
+        ? serialized.status
+        : 500;
+
+    res.status(httpStatus).json({
       error: "No se pudo procesar el pago",
-      details: error.message,
+      reqId,
+      orderId: orderRef?.id || null,
+      mpStatus: serialized.status,
+      details: serialized.message,
+      cause: serialized.cause,
     });
   }
 });
 
 app.post("/webhook", async (req, res) => {
+  const reqId = crypto.randomUUID().slice(0, 8);
   try {
-    console.log("Webhook recibido:", req.body);
+    console.log(
+      `[WH ${reqId}] body=${JSON.stringify(req.body)} query=${JSON.stringify(req.query)}`,
+    );
 
     const paymentId = req.body?.data?.id || req.query?.id;
     if (!paymentId) {
       return res.sendStatus(200);
     }
 
-    const payment = await fetch(
+    const paymentRes = await fetch(
       `https://api.mercadopago.com/v1/payments/${paymentId}`,
       {
         headers: {
-          Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`,
+          Authorization: `Bearer ${mpToken}`,
         },
       },
     );
 
-    const paymentData = await payment.json();
-    console.log(
-      "MP payment:",
-      paymentData.id,
-      paymentData.status,
-      paymentData.status_detail,
-    );
+    const paymentData = await paymentRes.json();
+    console.log(`[WH ${reqId}] MP status=${paymentRes.status}`, {
+      id: paymentData.id,
+      status: paymentData.status,
+      status_detail: paymentData.status_detail,
+      external_reference: paymentData.external_reference,
+    });
 
     if (paymentData.status === "approved") {
       const orderId =
@@ -282,8 +412,7 @@ app.post("/webhook", async (req, res) => {
             estado: "confirmado",
           });
 
-          const toEmail =
-            orderData.cliente?.email || paymentData.payer?.email;
+          const toEmail = orderData.cliente?.email || paymentData.payer?.email;
 
           if (toEmail && !orderData.confirmationEmailSentAt) {
             try {
@@ -306,7 +435,10 @@ app.post("/webhook", async (req, res) => {
                   admin.firestore.FieldValue.serverTimestamp(),
               });
             } catch (emailError) {
-              console.error("Error enviando correo en /webhook:", emailError);
+              console.error(
+                `[WH ${reqId}] ERROR correo:`,
+                serializeMpError(emailError),
+              );
             }
           }
         }
@@ -315,7 +447,10 @@ app.post("/webhook", async (req, res) => {
 
     res.sendStatus(200);
   } catch (error) {
-    console.error("Error en webhook:", error);
+    console.error(
+      `[WH ${reqId}] ERROR:`,
+      JSON.stringify(serializeMpError(error), null, 2),
+    );
     res.sendStatus(500);
   }
 });
