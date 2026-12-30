@@ -179,7 +179,8 @@ app.post("/process_payment", async (req, res) => {
   try {
     const { formData, orderDetails } = req.body || {};
     const customerEmail = orderDetails?.customer?.email;
-    const mpPayerEmail = "test_user_8113655879725185572@testuser.com";
+    const mpPayerEmail =
+      formData?.payer?.email || "mamanilucasthalia@gmail.com";
 
     console.log(`[PAY ${reqId}] inicio`, {
       tokenUsed: maskToken(mpToken),
